@@ -194,3 +194,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Exact aligned-grid co-location, reference year, provenance and population accounting
 - [x] Four synthetic GeoTIFF tests passed locally on matching Git blobs
 - [ ] Dedicated CI integration, actual data validation, UI and independent scientific review remain open
+
+## V0.25.3 spatial research preview
+- [x] V0.25.2 general CI passed (48646780519)
+- [x] Validated local aggregate co-location report, bilingual preview and sanitized export
+- [x] Node/browser tests added and offline shell versioned
+- [ ] Confirm final CI and actual data validation; dedicated Python CI integration remains open
