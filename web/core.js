@@ -29,3 +29,39 @@ export function hourlyRows(hourly,currentTime,keys,limit=24){
  if(!Array.isArray(hourly?.time)||typeof currentTime!=='string')return [];
  return hourly.time.flatMap((time,i)=>typeof time==='string'&&time>=currentTime?[{time,...Object.fromEntries(keys.map(k=>[k,Number.isFinite(hourly[k]?.[i])?hourly[k][i]:null]))}]:[]).slice(0,limit);
 }
+
+/** OSM map is opt-in; near Web Mercator poles use an external geographic link only. */
+export function mapLinks(lat,lon){
+ if(!validCoordinates(lat,lon))return null;
+ const l=Math.max(-85,Math.min(85,lat));
+ const external=new URL('https://www.openstreetmap.org/');external.search=new URLSearchParams({mlat:String(lat),mlon:String(lon)});external.hash='map=10/'+l+'/'+lon;
+ if(Math.abs(lat)>84.8)return {external:external.href,embed:null};
+ const west=Math.max(-180,lon-.15),east=Math.min(180,lon+.15),south=lat-.1,north=lat+.1;
+ const embed=new URL('https://www.openstreetmap.org/export/embed.html');embed.search=new URLSearchParams({bbox:[west,south,east,north].join(','),layer:'mapnik',marker:[lat,lon].join(',')});
+ return {external:external.href,embed:embed.href};
+}
+export function archiveURL(lat,lon,now=new Date()){
+ if(!validCoordinates(lat,lon)||!(now instanceof Date)||!Number.isFinite(now.getTime()))throw new RangeError('Invalid coordinates or date');
+ const date=offset=>new Date(now.getTime()-offset*86400000).toISOString().slice(0,10);
+ const url=new URL('https://archive-api.open-meteo.com/v1/archive');
+ url.search=new URLSearchParams({latitude:String(lat),longitude:String(lon),start_date:date(37),end_date:date(8),timezone:'auto',models:'era5',daily:'temperature_2m_mean,temperature_2m_max,temperature_2m_min,precipitation_sum'});return url;
+}
+export function archiveRows(daily){
+ if(!Array.isArray(daily?.time))return [];
+ const seen=new Set(),finite=v=>Number.isFinite(v)?v:null;
+ return daily.time.flatMap((date,i)=>{
+  if(typeof date!=='string'||!/^\d{4}-\d{2}-\d{2}$/.test(date)||seen.has(date))return [];
+  seen.add(date);const rain=finite(daily.precipitation_sum?.[i]);
+  return [{date,mean:finite(daily.temperature_2m_mean?.[i]),max:finite(daily.temperature_2m_max?.[i]),min:finite(daily.temperature_2m_min?.[i]),precipitation:rain!==null&&rain>=0?rain:null}];
+ }).sort((a,b)=>a.date.localeCompare(b.date));
+}
+export function archiveSummary(rows){
+ const valid=rows.filter(r=>Number.isFinite(r.mean)),rain=rows.filter(r=>Number.isFinite(r.precipitation));
+ return {days:rows.length,temperatureDays:valid.length,precipitationDays:rain.length,mean:valid.length?valid.reduce((s,r)=>s+r.mean,0)/valid.length:null,precipitation:rain.length?rain.reduce((s,r)=>s+r.precipitation,0):null};
+}
+/** Versioned portable report, with explicit source/units and no personal health information. */
+export function environmentalReport(state,archive=null){
+ if(!state)return null;
+ const {weather,air,p,sample,retrieved}=state;
+ return {schema:'chi.environmental-report.v1',mode:sample?'synthetic-demo':'modeled-estimates',location:!sample&&validCoordinates(p?.latitude,p?.longitude)?{label:locationLabel(p),latitude:p.latitude,longitude:p.longitude}:null,retrievedUTC:retrieved??null,units:{temperature:'C',humidity:'%',particulates:'µg/m³',precipitation:'mm',aqi:'US AQI'},sources:sample?[]:['https://open-meteo.com/en/docs','https://open-meteo.com/en/docs/air-quality-api',...(archive?['https://open-meteo.com/en/docs/historical-weather-api']:[])],weather:weather?{timezone:weather.timezone??null,current:weather.current??null,daily:forecastRows(weather.daily),shadedHeatIndexC:heatIndex(weather.current?.temperature_2m,weather.current?.relative_humidity_2m)}:null,air:air?{timezone:air.timezone??null,current:air.current??null}:null,archive:!sample&&archive?{model:'ERA5 reanalysis',timezone:archive.timezone??null,rows:archive.rows,summary:archiveSummary(archive.rows)}:null,limitations:['Model estimates are not local measurements.','Not an official warning or clinical assessment.','Thirty days do not establish climate trends.']};
+}
