@@ -21,6 +21,9 @@ def utc(v):
     except ValueError: raise ValueError("Invalid UTC timestamp") from None
     require(t.utcoffset()==timedelta(0),"UTC required")
     return t
+def hourly(t):
+    require(t.minute==0 and t.second==0 and t.microsecond==0,"Hourly UTC grid required")
+    return t
 def temp(v):
     require(v is None or type(v) in (int,float) and math.isfinite(v) and -100<=v<=80,"Invalid Celsius value")
     return v
@@ -46,6 +49,7 @@ def evaluate(d):
     for r in records(d.get("observations")):
         require(r.get("site_id")==site["id"],"Observation site mismatch")
         t,a=utc(r.get("valid_time")),utc(r.get("available_at"))
+        hourly(t)
         require(t<=a<=cutoff,"Invalid observation availability")
         require(t not in obs,"Duplicate observation")
         obs[t]=(a,temp(r.get("value")))
@@ -54,6 +58,7 @@ def evaluate(d):
         model=r.get("model")
         require(model in ids and r.get("site_id")==site["id"],"Forecast model/site mismatch")
         issue,available,valid=map(utc,(r.get("initialization"),r.get("available_at"),r.get("valid_time")))
+        hourly(issue);hourly(valid)
         require(issue<=available<valid<=cutoff,"Forecast unavailable before target or future record")
         require(valid-issue==step,"Forecast lead mismatch")
         key=(model,valid)
