@@ -38,3 +38,11 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Optional MapLibre asset installation and fallback code
 - [ ] Verify final CI and optional MapLibre installation/rendering
 - [ ] Real aligned raster overlays and validated spatial exposure analysis
+
+## V0.9 scientific and raster lab
+- [x] V0.8 all five CI groups passed (48505003995)
+- [x] UTCI and WBGT research CLI and reference tests
+- [x] Landsat 8/9 raw DN scaling, conservative QA and native-grid GeoJSON export code/tests
+- [ ] Verify final CI and optional dependency installation
+- [ ] Real scene acquisition, aerosol QA, source verification and validated map overlays
+- [ ] Independent scientific validation and public release gates
