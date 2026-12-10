@@ -87,13 +87,29 @@ try:
         page.locator("#evidence-topic").select_option("air")
         expect(page.locator("#evidence-results article")).to_have_count(1)
         expect(page.locator("#evidence-results a")).to_have_attribute("href","https://www.who.int/en/news-room/fact-sheets/detail/ambient-%28outdoor%29-air-quality-and-health")
+        page.locator("#brief-build").click()
+        expect(page.locator("#brief-status")).to_contain_text("Human review required")
+        expect(page.locator("#brief-results article")).to_have_count(1)
+        expect(page.locator("#brief-results")).to_contain_text("who-air")
+        with page.expect_download() as dl:
+            page.locator("#brief-export").click()
+        with open(dl.value.path(),encoding="utf-8") as fp:
+            packet=json.load(fp)
+            assert packet["schema"]=="chi.research-brief.v1"
+            assert packet["sources"][0]["id"]=="who-air" and "query" not in packet
+            assert packet["reviewStatus"]=="human-review-required"
         page.locator("#language").click()
         expect(page.locator("#evidence-title")).to_have_text("مكتبة الأدلة العلمية")
         expect(page.locator("#evidence-results")).to_contain_text("تلوث الهواء الخارجي والصحة")
+        expect(page.locator("#brief-status")).to_contain_text("مراجعة بشرية مطلوبة")
         page.locator("#language").click()
         page.locator("#evidence-query").fill("zzzxqnonexistent")
         page.locator("#evidence-search").click()
         expect(page.locator("#evidence-results")).to_contain_text("No matching reference")
+        expect(page.locator("#brief-export")).to_be_disabled()
+        page.locator("#brief-build").click()
+        expect(page.locator("#brief-status")).to_contain_text("No supporting reference matched")
+        expect(page.locator("#brief-export")).to_be_disabled()
         backtest=json.loads("{\"schema\":\"chi.backtest-result.v1\",\"mode\":\"synthetic\",\"variable\":\"temperature_2m\",\"units\":\"C\",\"site\":{\"id\":\"fixture\",\"spatial_support\":\"synthetic point\"},\"reference\":{\"type\":\"synthetic\",\"source\":\"fixture\",\"version\":\"1\"},\"models\":[{\"id\":\"A\",\"source\":\"fixture\",\"version\":\"1\"}],\"lead_hours\":24,\"start\":\"2026-01-02T00:00:00Z\",\"end\":\"2026-01-03T00:00:00Z\",\"as_of\":\"2026-01-04T00:00:00Z\",\"reference_count\":2,\"common_count\":1,\"baseline_count\":0,\"persistence\":{\"pairs\":0,\"missing_pairs\":0,\"mae\":null,\"rmse\":null,\"bias\":null},\"results\":[{\"model\":\"A\",\"coverage\":0.5,\"individual\":{\"pairs\":1,\"missing_pairs\":1,\"mae\":1,\"rmse\":1,\"bias\":-1},\"common\":{\"pairs\":1,\"missing_pairs\":0,\"mae\":1,\"rmse\":1,\"bias\":-1},\"baseline_matched\":{\"pairs\":0,\"missing_pairs\":0,\"mae\":null,\"rmse\":null,\"bias\":null}}]}")
         page.locator("#research-file").set_input_files({"name":"backtest.json","mimeType":"application/json","buffer":json.dumps(backtest).encode()})
         expect(page.locator("#research-meta")).to_contain_text("All-model matched cohort")
