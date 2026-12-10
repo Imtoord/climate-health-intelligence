@@ -35,3 +35,6 @@ Python scientific tests: `python -m unittest discover -s test -p 'test_scientifi
 
 ### العربية
 أضيفت بنية بيانات اختيارية باستخدام PostgreSQL وPostGIS، مع فصل صلاحيات القراءة والكتابة وتشغيل تجريبي افتراضي. وظائف حساب الغطاء النباتي والتعرض السكاني ودقة التوقعات أدوات بحثية تعتمد على المدخلات المتاحة؛ ليست خريطة مخاطر فعلية أو تشخيصاً. لا يوجد نشر عام أو اعتماد صحي حتى الآن.
+
+## V0.5 design and climate data
+Locally hosted uPlot charts, responsive Arabic/English navigation, reduced-motion support, opt-in NASA POWER daily historical climate data and report export. See [graphics](docs/GRAPHICS.md) and [NASA POWER](docs/NASA-POWER.md). Live validation, satellite imagery processing and independent scientific validation remain open.
