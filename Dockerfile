@@ -1,6 +1,6 @@
 FROM node:22-bookworm-slim
 WORKDIR /app
-COPY package.json server.mjs ./
+COPY package.json server.mjs geo-sources.mjs ./
 COPY web ./web
 USER node
 EXPOSE 8080
