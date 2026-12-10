@@ -37,6 +37,34 @@ export function parseResearch(raw){
   });
   return {kind:'backtest',mode:d.mode,units:'C',leadHours:d.lead_hours,start:d.start,end:d.end,asOf:d.as_of,site:{id:d.site.id,spatialSupport:d.site.spatial_support},reference:{type:d.reference.type,source:d.reference.source,version:d.reference.version},models,referenceCount:n,commonCount:c,baselineCount:b,persistence:metrics(d.persistence,b,true),results};
  }
+ if(d.schema==='chi.calibration-result.v1'){
+  requireThat(mode(d.mode)&&d.variable==='temperature_2m'&&d.units==='C'&&integer(d.lead_hours,1,168));
+  requireThat(object(d.site)&&text(d.site.id,200)&&text(d.site.spatial_support,200)&&object(d.reference)&&['station','reanalysis','synthetic'].includes(d.reference.type)&&text(d.reference.source,200)&&text(d.reference.version,200)&&(d.mode==='synthetic')===(d.reference.type==='synthetic'));
+  const stamps=[d.start,d.training_freeze,d.end,d.as_of];
+  requireThat(stamps.every(s=>typeof s==='string'&&s.endsWith('Z')&&Number.isFinite(Date.parse(s)))&&Date.parse(d.start)<Date.parse(d.training_freeze)&&Date.parse(d.training_freeze)+d.lead_hours*3600000<Date.parse(d.end)&&Date.parse(d.end)<=Date.parse(d.as_of));
+  const n=d.training_reference_count,t=d.test_reference_count,c=d.common_test_count;
+  requireThat(integer(n,30,8784)&&integer(t,10,8784)&&n+t<=8784&&integer(c,10,t)&&Array.isArray(d.models)&&d.models.length>=1&&d.models.length<=8&&Array.isArray(d.results)&&d.results.length===d.models.length);
+  const seen=new Set(),models=d.models.map(m=>{
+   requireThat(object(m)&&typeof m.id==='string'&&/^[A-Za-z0-9_.-]{1,64}$/.test(m.id)&&!seen.has(m.id)&&text(m.source,200)&&text(m.version,200));seen.add(m.id);
+   return {id:m.id,source:m.source,version:m.version};
+  });
+  const metrics=(m,bounded=false)=>{
+   requireThat(object(m)&&m.pairs===c&&m.missing_pairs===0&&['mae','rmse','bias'].every(k=>finite(m[k])&&Math.abs(m[k])<=1e12&&(k==='bias'||m[k]>=0)));
+   const tolerance=1e-8*Math.max(1,m.rmse);
+   requireThat(Math.abs(m.bias)<=m.mae+tolerance&&m.mae<=m.rmse+tolerance&&(!bounded||m.rmse<=180+1e-8));
+   return {pairs:c,mae:m.mae,rmse:m.rmse,bias:m.bias};
+  };
+  const results=models.map(m=>{
+   const matches=d.results.filter(r=>r?.model===m.id);requireThat(matches.length===1);const r=matches[0],p=r.coefficients;
+   requireThat(integer(r.training_pairs,30,n)&&finite(r.test_coverage)&&r.test_coverage>=c/t-1e-9&&r.test_coverage<=1&&Math.abs(r.test_coverage*t-Math.round(r.test_coverage*t))<1e-8);
+   requireThat(object(p)&&finite(p.mean_bias)&&Math.abs(p.mean_bias)<=180);
+   const linear=p.slope!==null;
+   requireThat(linear?finite(p.slope)&&finite(p.intercept)&&Math.abs(p.slope)<=1e12&&Math.abs(p.intercept)<=1e12&&object(r.linear)&&integer(r.linear_out_of_domain,0,c):p.intercept===null&&r.linear===null&&r.linear_out_of_domain===null);
+   requireThat(integer(r.bias_out_of_domain,0,c));
+   return {model:m.id,trainingPairs:r.training_pairs,testCoverage:r.test_coverage,coefficients:{meanBias:p.mean_bias,slope:p.slope,intercept:p.intercept},raw:metrics(r.raw,true),biasCorrected:metrics(r.bias_corrected),linear:linear?metrics(r.linear):null,biasOutOfDomain:r.bias_out_of_domain,linearOutOfDomain:r.linear_out_of_domain};
+  });
+  return {kind:'calibration',mode:d.mode,units:'C',leadHours:d.lead_hours,start:d.start,end:d.end,asOf:d.as_of,trainingFreeze:d.training_freeze,site:{id:d.site.id,spatialSupport:d.site.spatial_support},reference:{type:d.reference.type,source:d.reference.source,version:d.reference.version},models,trainingReferenceCount:n,testReferenceCount:t,commonTestCount:c,results};
+ }
  const m=d.chi;
  requireThat(d.type==='FeatureCollection'&&object(m)&&m.schema==='chi.ndvi-layer.v1'&&mode(m.mode)&&object(m.provenance)&&m.provenance.mode===m.mode&&text(m.source_crs)&&Array.isArray(m.source_transform)&&m.source_transform.length===6&&m.source_transform.every(finite));
  const [a,b,c,e,f,g]=m.source_transform;
