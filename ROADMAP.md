@@ -200,3 +200,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Validated local aggregate co-location report, bilingual preview and sanitized export
 - [x] Node/browser tests added and offline shell versioned
 - [ ] Confirm final CI and actual data validation; dedicated Python CI integration remains open
+
+## V0.26 climate history foundation
+- [x] V0.25.3 final CI passed (48650733777)
+- [x] Offline monthly 2m air temperature reference/anomaly engine and annual complete-case summaries
+- [x] CLI, Node tests and scientific methodology documentation
+- [ ] Confirm CI; actual provider series, independent validation and bilingual visualization remain open
