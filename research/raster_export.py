@@ -4,6 +4,7 @@ import json
 import math
 from pathlib import Path
 import rasterio
+import numpy as np
 from rasterio.warp import transform_geom
 
 MAX_CELLS=2500
@@ -23,10 +24,11 @@ def export_ndvi(path,output):
         if ds.transform.a*ds.transform.e-ds.transform.b*ds.transform.d==0:
             raise ValueError("Degenerate grid")
         a=ds.read(1,masked=True)
+        mask=np.ma.getmaskarray(a)
         features=[]
         for row in range(ds.height):
             for col in range(ds.width):
-                if bool(a.mask[row,col]) if getattr(a.mask,"ndim",0)==2 else bool(a.mask):continue
+                if mask[row,col]:continue
                 v=float(a[row,col])
                 if not math.isfinite(v) or not -1<=v<=1:continue
                 vertices=[ds.transform*p for p in ((col,row),(col+1,row),(col+1,row+1),(col,row+1),(col,row))]
