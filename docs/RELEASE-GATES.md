@@ -14,7 +14,7 @@ Status: engineering candidate, not a production-certified public-health service.
 - AI explanations must cite reviewed material and remain clearly distinguished from medical advice; no generative AI service currently configured.
 
 ## Local candidate
-Copy .env.example to .env; set three distinct strong local passwords. Run docker compose up -d --build, then docker compose --profile worker run --rm ingestion. This loads synthetic data only. The browser dashboard is still provider-backed and does not consume the new read-only API yet. The data platform is accessible on localhost port 8090; web on localhost port 8080.
+Copy .env.example to .env; set three distinct strong local passwords. Run docker compose up -d --build, then docker compose --profile worker run --rm ingestion. This loads synthetic data only. The browser has an optional stored-observations panel connected through a fixed same-origin read-only gateway. Provider-backed forecasts remain separate. The data platform is accessible on localhost port 8090; web on localhost port 8080.
 
 Check /health/ready and /v1/observations/latest?location=synthetic-example&mode=synthetic. Never treat demo data as real. No cloud deployment is performed. Role bootstrap runs only on a fresh database volume; for existing databases use a reviewed migration and backup rather than deleting the volume.
 
