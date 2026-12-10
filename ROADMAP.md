@@ -169,3 +169,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Operator CLI, example, documentation and dedicated tests added
 - [ ] Run dedicated evidence-scope tests; CI integration not completed
 - [ ] Independent answerability labels, real model evaluation and verified data integrations remain open
+
+## V0.24.4 reproducible model evaluation
+- [x] V0.24.3 general CI passed (48630898906)
+- [x] Fixed E5 weight digest, snapshot audit and evaluation CLI
+- [x] Four snapshot fixture tests passed locally with matching Git blob hashes
+- [ ] Execute full evaluation CLI and dedicated evidence-scope tests; no new CI integration
+- [ ] Actual local model inference, independent labels, model comparison and UI integration
