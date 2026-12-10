@@ -61,3 +61,6 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [ ] Automatic CI integration for these Python tests (prior workflow edit blocked)
 - [ ] Real archived forecast/station data, multi-season validation and independent review
 - [ ] Knowledge base, institutional workflows and remaining production gates
+
+- [x] V0.12 local calibration report preview, bilingual metric/coefficients tables and separate export
+- [ ] Verify latest CI including calibration preview regression scenarios
