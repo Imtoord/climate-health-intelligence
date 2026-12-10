@@ -64,6 +64,7 @@ jobs:
       - run: python -m unittest discover -s test -p 'test_scientific_core.py'
       - run: python -m unittest discover -s test -p 'test_backtest.py'
       - run: python -m unittest discover -s test -p 'test_calibration.py'
+      - run: python -m unittest discover -s test -p 'test_local_rag.py'
 
   gis:
     runs-on: ubuntu-latest
