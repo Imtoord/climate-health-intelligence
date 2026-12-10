@@ -50,3 +50,6 @@ Offline UTCI/WBGT via pythermalcomfort, Landsat 8/9 C2 L2 raw-DN NDVI with conse
 
 ## V0.10 research workspace
 Open local thermal JSON or NDVI GeoJSON in the Scientific research workspace. No upload or API key; imported reports are independently displayed and explicitly unverified. See [research workspace](docs/RESEARCH-WORKSPACE.md).
+
+## V0.12 statistical calibration
+Offline frozen mean-bias correction and linear regression, chronological holdout and shared-cohort metrics. See [calibration](docs/CALIBRATION.md) and [backtesting](docs/BACKTESTING.md). Eight Python tests passed locally against verified Git blobs. No live training data or deployment.
