@@ -29,4 +29,10 @@ assert result["observations"][0]["payload"]["values"]["temperature_2m"] == 30
 assert get("http://127.0.0.1:8090/v1/observations/latest?location=synthetic-example")[0] == 404
 assert get("http://127.0.0.1:8090/v1/observations/latest?location=bad%20id")[0] == 400
 assert get("http://127.0.0.1:8080/health/live")[0] == 200
-print("Data API, synthetic provenance, idempotency and web health: passed")
+status, sites = get("http://127.0.0.1:8080/api/v1/locations?mode=synthetic")
+assert status == 200 and sites["locations"] == [{"id":"synthetic-example","label":"Synthetic example"}]
+assert get("http://127.0.0.1:8080/api/v1/locations?mode=modeled")[1]["locations"] == []
+status, data = get("http://127.0.0.1:8080/api/v1/observations/latest?location=synthetic-example&mode=synthetic")
+assert status == 200 and data["mode"] == "synthetic"
+assert get("http://127.0.0.1:8080/api/v1/locations?mode=bad")[0] == 400
+print("Data API, provenance, roles, same-origin gateway and web health: passed")
