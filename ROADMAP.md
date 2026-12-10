@@ -162,3 +162,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] 18-record operator corpus and 28-case in-domain bilingual challenge
 - [x] Per-language/category metrics, corpus/benchmark hashes and CI commands
 - [ ] Verify final CI; independent labels, real dense/hybrid inference and source-provider tests remain open
+
+## V0.24.3 evidence scope boundary
+- [x] V0.24.2 final CI passed (48618724761)
+- [x] Explicit discovery/reference/data-dependent modes and abstention contract
+- [x] Operator CLI, example, documentation and dedicated tests added
+- [ ] Run dedicated evidence-scope tests; CI integration not completed
+- [ ] Independent answerability labels, real model evaluation and verified data integrations remain open
