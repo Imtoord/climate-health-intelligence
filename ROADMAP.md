@@ -182,3 +182,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Bilingual local reference discovery and explicit data-dependent abstention UI
 - [x] Browser-specific report schema, tests and versioned offline assets
 - [ ] Confirm CI; actual local model inference, independent evaluation and real institutional integration remain open
+
+## V0.25.1 GIS research report workspace
+- [x] V0.24.5 final CI passed (48638567962)
+- [x] LST and population aggregation summary validation and bilingual local preview
+- [x] Missingness, population conservation, provenance and unit checks; Node/browser tests added
+- [ ] Confirm latest CI; actual provider data, alignment, exposure and scientific validation remain open
