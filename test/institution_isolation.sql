@@ -14,6 +14,9 @@ INSERT INTO chi_institution.memberships VALUES
  ('10000000-0000-0000-0000-000000000002','20000000-0000-0000-0000-000000000002','viewer'),
  ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000003','admin'),
  ('10000000-0000-0000-0000-000000000001','20000000-0000-0000-0000-000000000004','reviewer');
+-- A second tenant contains an actual record; test cross-tenant filtering against data.
+INSERT INTO chi_institution.drafts(organization_id,id,created_by,topic,evidence_version)
+VALUES ('10000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000009','20000000-0000-0000-0000-000000000002','air','fixture');
 SET LOCAL ROLE chi_institution_runtime;
 DO $test$
 BEGIN
@@ -49,7 +52,7 @@ DO $$ BEGIN IF EXISTS(SELECT 1 FROM chi_institution.organizations) OR EXISTS(SEL
 SELECT set_config('chi.actor_id','20000000-0000-0000-0000-000000000002',true);
 DO $test$
 BEGIN
- IF EXISTS(SELECT 1 FROM chi_institution.drafts) OR (SELECT count(*) FROM chi_institution.organizations)<>1 THEN RAISE EXCEPTION 'viewer isolation mismatch'; END IF;
+ IF (SELECT count(*) FROM chi_institution.drafts)<>1 OR NOT EXISTS(SELECT 1 FROM chi_institution.drafts WHERE id='30000000-0000-0000-0000-000000000009') OR (SELECT count(*) FROM chi_institution.organizations)<>1 THEN RAISE EXCEPTION 'viewer isolation mismatch'; END IF;
  BEGIN
   INSERT INTO chi_institution.drafts(organization_id,id,created_by,topic,evidence_version)
   VALUES ('10000000-0000-0000-0000-000000000002','30000000-0000-0000-0000-000000000004','20000000-0000-0000-0000-000000000002','air','fixture');
@@ -72,9 +75,11 @@ BEGIN
 END;
 $test$;
 SELECT set_config('chi.actor_id','20000000-0000-0000-0000-000000000003',true);
-DO $$ BEGIN IF (SELECT count(*) FROM chi_institution.audit_events WHERE event='draft-created')<>1 THEN RAISE EXCEPTION 'atomic audit event missing'; END IF; END $$;
+DO $$ BEGIN IF (SELECT count(*) FROM chi_institution.audit_events WHERE event='draft-created')<>1 OR NOT EXISTS(SELECT 1 FROM chi_institution.audit_events WHERE draft_id='30000000-0000-0000-0000-000000000001') THEN RAISE EXCEPTION 'atomic audit event missing or cross-tenant audit visible'; END IF; END $$;
 SELECT set_config('chi.actor_id','invalid-context',true);
 DO $$ BEGIN IF EXISTS(SELECT 1 FROM chi_institution.drafts) OR EXISTS(SELECT 1 FROM chi_institution.audit_events) THEN RAISE EXCEPTION 'malformed context exposed rows'; END IF; END $$;
+SELECT set_config('chi.actor_id','',true);
+DO $ BEGIN IF EXISTS(SELECT 1 FROM chi_institution.drafts) THEN RAISE EXCEPTION 'empty context exposed rows'; END IF; END $;
 RESET ROLE;
 DELETE FROM chi_institution.memberships WHERE actor_id='20000000-0000-0000-0000-000000000001';
 SET LOCAL ROLE chi_institution_runtime;
