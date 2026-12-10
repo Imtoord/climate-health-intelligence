@@ -46,3 +46,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [ ] Verify final CI and optional dependency installation
 - [ ] Real scene acquisition, aerosol QA, source verification and validated map overlays
 - [ ] Independent scientific validation and public release gates
+
+## V0.10 research workspace
+- [x] V0.9 all six CI groups passed (48506779436)
+- [x] Local file validation, thermal display and native-cell NDVI preview with bilingual controls and separate export
+- [x] Unit and browser regression tests added
+- [ ] Verify final CI, real imagery acquisition and independent scientific validation
+- [ ] Historical forecast evaluation, curated evidence, institutional controls, production gates
