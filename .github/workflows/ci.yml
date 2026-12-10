@@ -46,6 +46,7 @@ jobs:
       - run: docker compose --profile worker run --rm -T ingestion
       - run: docker compose --profile worker run --rm -T ingestion
       - run: python3 test/data_platform_smoke.py
+      - run: python3 test/institution_container_smoke.py
       - run: docker compose exec -T data-api python -c "import chi_data; c=chi_data.connect(); assert c.execute(\"SELECT has_table_privilege(current_user, 'chi.observations', 'INSERT')\").fetchone()[0] is False"
       - if: failure()
         run: docker compose logs --tail 100
