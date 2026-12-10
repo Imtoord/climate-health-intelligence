@@ -14,6 +14,29 @@ export function parseResearch(raw){
   requireThat([d.utci,d.wbgt].every(v=>v===null||finite(v)&&v>=-100&&v<=100));
   return {kind:'thermal',mode:d.mode,source:d.source,method:d.method_version,utci:d.utci,wbgt:d.wbgt};
  }
+ if(d.schema==='chi.backtest-result.v1'){
+  requireThat(mode(d.mode)&&d.variable==='temperature_2m'&&d.units==='C'&&integer(d.lead_hours,1,168));
+  requireThat(object(d.site)&&text(d.site.id,200)&&text(d.site.spatial_support,200)&&object(d.reference)&&['station','reanalysis','synthetic'].includes(d.reference.type)&&text(d.reference.source,200)&&text(d.reference.version,200)&&(d.mode==='synthetic')===(d.reference.type==='synthetic'));
+  const stamps=[d.start,d.end,d.as_of];requireThat(stamps.every(s=>typeof s==='string'&&s.endsWith('Z')&&Number.isFinite(Date.parse(s)))&&Date.parse(d.start)<Date.parse(d.end)&&Date.parse(d.end)<=Date.parse(d.as_of));
+  const n=d.reference_count,c=d.common_count,b=d.baseline_count;
+  requireThat(integer(n,1,8784)&&integer(c,0,n)&&integer(b,0,c)&&Array.isArray(d.models)&&d.models.length>=1&&d.models.length<=8&&Array.isArray(d.results)&&d.results.length===d.models.length);
+  const metrics=(m,total,exact)=>{
+   requireThat(object(m)&&integer(m.pairs,0,total)&&m.missing_pairs===total-m.pairs&&(!exact||m.pairs===total));
+   for(const k of ['mae','rmse','bias'])requireThat(m.pairs===0?m[k]===null:finite(m[k])&&Math.abs(m[k])<=180&&(k==='bias'||m[k]>=0));
+   if(m.pairs)requireThat(Math.abs(m.bias)<=m.mae+1e-8&&m.mae<=m.rmse+1e-8);
+   return {pairs:m.pairs,missing_pairs:m.missing_pairs,mae:m.mae,rmse:m.rmse,bias:m.bias};
+  };
+  const seen=new Set(),models=d.models.map(m=>{
+   requireThat(object(m)&&typeof m.id==='string'&&/^[A-Za-z0-9_.-]{1,64}$/.test(m.id)&&!seen.has(m.id)&&text(m.source,200)&&text(m.version,200));seen.add(m.id);
+   return {id:m.id,source:m.source,version:m.version};
+  });
+  const results=models.map(m=>{
+   const matches=d.results.filter(r=>r?.model===m.id);requireThat(matches.length===1);const r=matches[0],individual=metrics(r.individual,n,false);
+   requireThat(individual.pairs>=c&&finite(r.coverage)&&Math.abs(r.coverage-individual.pairs/n)<1e-9);
+   return {model:m.id,coverage:r.coverage,individual,common:metrics(r.common,c,true),baseline_matched:metrics(r.baseline_matched,b,true)};
+  });
+  return {kind:'backtest',mode:d.mode,units:'C',leadHours:d.lead_hours,start:d.start,end:d.end,asOf:d.as_of,site:{id:d.site.id,spatialSupport:d.site.spatial_support},reference:{type:d.reference.type,source:d.reference.source,version:d.reference.version},models,referenceCount:n,commonCount:c,baselineCount:b,persistence:metrics(d.persistence,b,true),results};
+ }
  const m=d.chi;
  requireThat(d.type==='FeatureCollection'&&object(m)&&m.schema==='chi.ndvi-layer.v1'&&mode(m.mode)&&object(m.provenance)&&m.provenance.mode===m.mode&&text(m.source_crs)&&Array.isArray(m.source_transform)&&m.source_transform.length===6&&m.source_transform.every(finite));
  const [a,b,c,e,f,g]=m.source_transform;
