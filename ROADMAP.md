@@ -100,3 +100,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Isolated disposable container runner and direct CI integration
 - [ ] Confirm migration and isolation step passes; review trusted context boundary
 - [ ] Implement OIDC identity mapping, sessions and institutional HTTP endpoints after verification
+
+## V0.18 trusted institutional access
+- [x] V0.17 all six CI jobs including database isolation passed (48559473413)
+- [x] Narrow external identity resolver and internal tenant-scoped repository
+- [x] Identity SQL and backend integration tests added to disposable CI runner
+- [ ] Confirm latest CI and backend integration results
+- [ ] OIDC authentication, sessions and institutional HTTP endpoints; no live access yet
