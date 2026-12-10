@@ -47,3 +47,6 @@ Local Natural Earth 1:110m land map, zoom/pan, temperature/AQI point selection, 
 
 ## V0.9 scientific research lab
 Offline UTCI/WBGT via pythermalcomfort, Landsat 8/9 C2 L2 raw-DN NDVI with conservative QA, and native-grid GeoJSON export. See [scientific and raster lab](docs/SCIENTIFIC-RASTER-LAB.md). Real scene downloads and web raster overlays remain separate.
+
+## V0.10 research workspace
+Open local thermal JSON or NDVI GeoJSON in the Scientific research workspace. No upload or API key; imported reports are independently displayed and explicitly unverified. See [research workspace](docs/RESEARCH-WORKSPACE.md).
