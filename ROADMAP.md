@@ -85,3 +85,11 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Unit/browser tests added
 - [ ] Verify latest CI; independent review and authorized institutional workflows
 - [ ] Authentication, tenant isolation, production operations and scientific gates
+
+## V0.16 institutional foundation
+- [x] V0.15 all six CI groups passed (48556890894)
+- [x] Separate additive institution migration, row policies, draft metadata and creation audit
+- [x] Disposable SQL integration scenarios written
+- [ ] Execute SQL migration/isolation tests on PostgreSQL 16 and review trust boundary
+- [ ] OIDC identity mapping, sessions, HTTP authorization and institutional dashboard
+- [ ] Operations, security and scientific release gates
