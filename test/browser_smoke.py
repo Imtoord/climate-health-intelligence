@@ -83,6 +83,20 @@ try:
         expect(page.locator("#research-meta")).to_contain_text("All-model matched cohort")
         expect(page.locator("#research-meta")).to_contain_text("50%")
         expect(page.locator("#research-meta")).to_contain_text("Persistence baseline")
+        calibration=json.loads("{\"schema\":\"chi.calibration-result.v1\",\"mode\":\"synthetic\",\"variable\":\"temperature_2m\",\"units\":\"C\",\"site\":{\"id\":\"fixture\",\"spatial_support\":\"synthetic point\"},\"reference\":{\"type\":\"synthetic\",\"source\":\"fixture\",\"version\":\"1\"},\"models\":[{\"id\":\"A\",\"source\":\"fixture\",\"version\":\"1\"},{\"id\":\"B\",\"source\":\"fixture\",\"version\":\"1\"}],\"lead_hours\":3,\"start\":\"2026-01-01T00:00:00Z\",\"end\":\"2026-01-04T08:00:00Z\",\"as_of\":\"2026-01-04T09:00:00Z\",\"training_freeze\":\"2026-01-02T16:00:00Z\",\"training_reference_count\":40,\"test_reference_count\":37,\"common_test_count\":37,\"results\":[{\"model\":\"A\",\"training_pairs\":40,\"test_coverage\":1,\"coefficients\":{\"mean_bias\":2,\"slope\":1,\"intercept\":-2},\"raw\":{\"pairs\":37,\"missing_pairs\":0,\"mae\":2,\"rmse\":2,\"bias\":2},\"bias_corrected\":{\"pairs\":37,\"missing_pairs\":0,\"mae\":0,\"rmse\":0,\"bias\":0},\"linear\":{\"pairs\":37,\"missing_pairs\":0,\"mae\":0,\"rmse\":0,\"bias\":0},\"bias_out_of_domain\":0,\"linear_out_of_domain\":0},{\"model\":\"B\",\"training_pairs\":40,\"test_coverage\":1,\"coefficients\":{\"mean_bias\":1,\"slope\":null,\"intercept\":null},\"raw\":{\"pairs\":37,\"missing_pairs\":0,\"mae\":3,\"rmse\":4,\"bias\":1},\"bias_corrected\":{\"pairs\":37,\"missing_pairs\":0,\"mae\":2,\"rmse\":3,\"bias\":0},\"linear\":null,\"bias_out_of_domain\":0,\"linear_out_of_domain\":null}]}")
+        page.locator("#research-file").set_input_files({"name":"calibration.json","mimeType":"application/json","buffer":json.dumps(calibration).encode()})
+        expect(page.locator("#research-meta")).to_contain_text("Frozen statistical correction")
+        expect(page.locator("#research-meta")).to_contain_text("Mean bias correction")
+        expect(page.locator("#research-meta")).to_contain_text("Linear fit unavailable")
+        expect(page.locator("#research-values")).to_contain_text("37")
+        page.locator("#language").click()
+        expect(page.locator("#research-meta")).to_contain_text("التصحيح الإحصائي بتدريب ثابت")
+        page.locator("#language").click()
+        with page.expect_download() as dl:
+            page.locator("#research-export").click()
+        with open(dl.value.path(), encoding="utf-8") as fp:
+            exported=json.load(fp)
+            assert exported["data"]["kind"]=="calibration" and exported["data"]["results"][0]["biasCorrected"]["mae"]==0
         thermal={"schema":"chi.thermal-research.v1","mode":"synthetic","source":"fixture","units":"C","method_version":"test","utci":0,"wbgt":None}
         page.locator("#research-file").set_input_files({"name":"thermal.json","mimeType":"application/json","buffer":json.dumps(thermal).encode()})
         expect(page.locator("#research-mode")).to_contain_text("SYNTHETIC")
