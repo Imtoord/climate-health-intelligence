@@ -1,4 +1,4 @@
-import test from 'node:test';import assert from 'node:assert/strict';import {validCoordinates,temperature,aqiCategory,locationURL,forecastURLs,forecastRows,locationLabel,heatIndex,usablePayload} from '../web/core.js';
+import test from 'node:test';import assert from 'node:assert/strict';import {validCoordinates,temperature,aqiCategory,locationURL,forecastURLs,forecastRows,locationLabel,heatIndex,usablePayload,hourlyRows} from '../web/core.js';
 test('coordinate validation',()=>{assert.equal(validCoordinates(90,-180),true);for(const [a,b] of [[91,0],[0,181],[NaN,0],['1',0]])assert.equal(validCoordinates(a,b),false);assert.throws(()=>forecastURLs(91,0));});
 test('temperature conversion and missing values',()=>{assert.equal(temperature(0,'F'),'32°F');assert.equal(temperature(-40,'F'),'-40°F');assert.equal(temperature(null),'—');});
 test('AQI boundaries and missing values',()=>{for(const [v,c] of [[0,'good'],[50,'good'],[51,'moderate'],[100,'moderate'],[101,'sensitive'],[151,'unhealthy'],[201,'veryUnhealthy'],[301,'hazardous'],[null,'unknown'],[-1,'unknown']])assert.equal(aqiCategory(v),c);});
@@ -7,3 +7,5 @@ test('forecast missing values',()=>{assert.deepEqual(forecastRows({time:['2027-0
 
 test('NWS heat index rounded reference case and guard',()=>{assert.ok(Math.abs(heatIndex((90-32)*5/9,70)*9/5+32-105)<1);assert.equal(heatIndex(null,50),null);assert.equal(heatIndex(30,101),null);assert.equal(heatIndex(50,50),null);});
 test('payload validation preserves zero and rejects missing data',()=>{for(const v of [null,{},[],{error:true},{current:{us_aqi:null}}])assert.equal(usablePayload(v,'air'),false);assert.equal(usablePayload({current:{us_aqi:0}},'air'),true);assert.equal(usablePayload({daily:{time:['2027-01-01']}},'weather'),true);});
+
+test('hourly forecast preserves zeros and nulls and excludes past rows',()=>{const data={time:['2027-01-01T00:00','2027-01-01T01:00','2027-01-01T02:00'],us_aqi:[1,0,null]};assert.deepEqual(hourlyRows(data,'2027-01-01T01:00',['us_aqi']),[{time:'2027-01-01T01:00',us_aqi:0},{time:'2027-01-01T02:00',us_aqi:null}]);assert.deepEqual(hourlyRows(data,null,['us_aqi']),[]);});
