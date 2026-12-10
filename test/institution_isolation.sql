@@ -79,7 +79,7 @@ DO $$ BEGIN IF (SELECT count(*) FROM chi_institution.audit_events WHERE event='d
 SELECT set_config('chi.actor_id','invalid-context',true);
 DO $$ BEGIN IF EXISTS(SELECT 1 FROM chi_institution.drafts) OR EXISTS(SELECT 1 FROM chi_institution.audit_events) THEN RAISE EXCEPTION 'malformed context exposed rows'; END IF; END $$;
 SELECT set_config('chi.actor_id','',true);
-DO $ BEGIN IF EXISTS(SELECT 1 FROM chi_institution.drafts) THEN RAISE EXCEPTION 'empty context exposed rows'; END IF; END $;
+DO $test$ BEGIN IF EXISTS(SELECT 1 FROM chi_institution.drafts) THEN RAISE EXCEPTION 'empty context exposed rows'; END IF; END $test$;
 RESET ROLE;
 DELETE FROM chi_institution.memberships WHERE actor_id='20000000-0000-0000-0000-000000000001';
 SET LOCAL ROLE chi_institution_runtime;
