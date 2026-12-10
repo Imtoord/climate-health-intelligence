@@ -9,6 +9,32 @@ function requireThat(ok){if(!ok)throw new Error('Invalid research report');}
 export function parseResearch(raw){
  requireThat(typeof raw==='string'&&raw.length<=MAX_FILE_BYTES);
  const d=JSON.parse(raw);requireThat(object(d));
+ if(d.schema==='chi.grid-colocation.v1'){
+  requireThat(mode(d.mode)&&d.units==='degC'&&integer(d.reference_year,1900,2100)&&typeof d.scene_date==='string'&&/^\d{4}-\d{2}-\d{2}$/.test(d.scene_date)&&d.scene_date.slice(0,4)===String(d.reference_year));
+  const date=new Date(d.scene_date+'T00:00:00Z');
+  requireThat(finite(date.getTime())&&date.toISOString().slice(0,10)===d.scene_date);
+  const n=d.total_cells,p=d.known_population_cells,s=d.valid_surface_cells,c=d.common_cells;
+  requireThat(integer(n,1,1000000)&&integer(p,0,n)&&integer(s,0,n)&&integer(c,Math.max(0,p+s-n),Math.min(p,s)));
+  const known=d.known_population,covered=d.covered_population,uncovered=d.uncovered_known_population;
+  requireThat([known,covered,uncovered].every(x=>finite(x)&&x>=0)&&known<=p*1e9&&covered<=c*1e9&&uncovered<=(p-c)*1e9&&covered<=known&&uncovered<=known&&Math.abs(known-covered-uncovered)<=Math.max(1e-8,known*1e-12));
+  requireThat(known===0?d.known_population_coverage===null:finite(d.known_population_coverage)&&Math.abs(d.known_population_coverage-covered/known)<=1e-9);
+  const temp=v=>finite(v)&&v>=-125&&v<=101;
+  requireThat(c===0?d.common_cell_mean_c===null:temp(d.common_cell_mean_c));
+  requireThat(covered===0?d.population_weighted_surface_mean_c===null:temp(d.population_weighted_surface_mean_c));
+  const src=(manifest,key,units,scene=false)=>{
+   requireThat(object(manifest)&&manifest.mode===d.mode&&object(manifest.sources));
+   const v=manifest.sources[key];
+   requireThat(object(v)&&['dataset','version','license','period','units'].every(k=>text(v[k]))&&v.units===units&&(!scene||text(v.scene_id)&&v.period===d.scene_date));
+   return {key,dataset:v.dataset,version:v.version,license:v.license,period:v.period,units:v.units,...(scene?{sceneId:v.scene_id}:{})};
+  };
+  const population=src(d.provenance,'population','people per cell'),surface=src(d.provenance,'surface_temperature','degC',true);
+  requireThat(population.period===String(d.reference_year)&&d.provenance.sources.population.reference_year===d.reference_year);
+  const up=d.upstream_surface_provenance;
+  requireThat(object(up)&&up.product==='Landsat 8/9 Collection 2 Level 2'&&up.processing_level==='L2SP');
+  const upstream=[src(up,'st_b10','raw DN',true),src(up,'qa_pixel','bitmask',true),src(up,'st_qa','raw DN',true)];
+  requireThat(upstream.every(x=>x.sceneId===surface.sceneId));
+  return {kind:'grid-colocation',mode:d.mode,units:'degC',referenceYear:d.reference_year,sceneDate:d.scene_date,totalCells:n,knownPopulationCells:p,validSurfaceCells:s,commonCells:c,knownPopulation:known,coveredPopulation:covered,uncoveredKnownPopulation:uncovered,knownPopulationCoverage:known===0?null:covered/known,commonCellMeanC:d.common_cell_mean_c,weightedSurfaceMeanC:d.population_weighted_surface_mean_c,sources:[population,surface,...upstream]};
+ }
  if(d.schema==='chi.landsat-lst.v1'||d.schema==='chi.population-aggregation.v1'){
   requireThat(mode(d.mode)&&object(d.provenance)&&d.provenance.mode===d.mode&&object(d.provenance.sources));
   const source=(key,units,scene=false)=>{
