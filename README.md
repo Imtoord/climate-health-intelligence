@@ -38,3 +38,6 @@ Python scientific tests: `python -m unittest discover -s test -p 'test_scientifi
 
 ## V0.5 design and climate data
 Locally hosted uPlot charts, responsive Arabic/English navigation, reduced-motion support, opt-in NASA POWER daily historical climate data and report export. See [graphics](docs/GRAPHICS.md) and [NASA POWER](docs/NASA-POWER.md). Live validation, satellite imagery processing and independent scientific validation remain open.
+
+## V0.6 geospatial discovery
+Opt-in Sentinel-2/Landsat scene catalogue and WorldPop country estimates via a bounded same-origin gateway. See [source contracts](docs/GEO-SOURCES.md). No account or key is needed for these baseline catalogue endpoints. These are metadata and country-level estimates; live raster acquisition and validated local exposure mapping remain separate.
