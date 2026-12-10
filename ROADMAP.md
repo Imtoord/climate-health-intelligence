@@ -64,3 +64,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 
 - [x] V0.12 local calibration report preview, bilingual metric/coefficients tables and separate export
 - [ ] Verify latest CI including calibration preview regression scenarios
+
+## V0.13 evidence retrieval
+- [x] V0.12 all six CI groups passed (48511878046)
+- [x] Curated 11 official source records, bilingual summaries, lexical search, source links and explicit limitations
+- [x] Unit and browser tests added
+- [ ] Verify latest CI and independent scientific/editorial review
+- [ ] Evidence-grounded decision drafts, institutional controls and production gates
