@@ -72,3 +72,15 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r research/requirements-gis.txt
       - run: python -m unittest discover -s test -p 'test_raster_pipeline.py'
+      - run: python -m unittest discover -s test -p 'test_landsat_lab.py'
+
+  thermal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r research/requirements-thermal.txt
+      - run: python -m unittest discover -s test -p 'test_thermal_lab.py'
