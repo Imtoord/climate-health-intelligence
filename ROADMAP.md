@@ -176,3 +176,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Four snapshot fixture tests passed locally with matching Git blob hashes
 - [ ] Execute full evaluation CLI and dedicated evidence-scope tests; no new CI integration
 - [ ] Actual local model inference, independent labels, model comparison and UI integration
+
+## V0.24.5 scoped research workspace
+- [x] V0.24.4 latest general CI passed (48634259453)
+- [x] Bilingual local reference discovery and explicit data-dependent abstention UI
+- [x] Browser-specific report schema, tests and versioned offline assets
+- [ ] Confirm CI; actual local model inference, independent evaluation and real institutional integration remain open
