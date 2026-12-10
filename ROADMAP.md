@@ -206,3 +206,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Offline monthly 2m air temperature reference/anomaly engine and annual complete-case summaries
 - [x] CLI, Node tests and scientific methodology documentation
 - [ ] Confirm CI; actual provider series, independent validation and bilingual visualization remain open
+
+## V0.26.1 climate history workspace
+- [x] V0.26 implementation CI passed (48654327634); subsequent browser dependency failure recorded
+- [x] Local climate input, synthetic demo, year selection, charts, bilingual tables and export
+- [x] Node/browser tests and offline cache revision; browser runner pinned to Ubuntu 24.04
+- [ ] Confirm new CI and real historical provider validation, multi-site comparison and trend methods
