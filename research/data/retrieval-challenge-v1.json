@@ -1,0 +1,258 @@
+{
+  "schema": "chi.retrieval-benchmark.v1",
+  "index_version": "2026-12-10.3-operator",
+  "cases": [
+    {
+      "id": "en01",
+      "language": "en",
+      "topic": "heat",
+      "query": "How does humidity affect shaded heat index?",
+      "category": "paraphrase",
+      "relevant": [
+        "nws-index"
+      ]
+    },
+    {
+      "id": "ar01",
+      "language": "ar",
+      "topic": "heat",
+      "query": "ازاي الرطوبة بتدخل في حساب مؤشر الحرارة في الظل؟",
+      "category": "paraphrase",
+      "relevant": [
+        "nws-index"
+      ]
+    },
+    {
+      "id": "en02",
+      "language": "en",
+      "topic": "satellite",
+      "query": "Why are some Landsat thermal pixels missing?",
+      "category": "paraphrase",
+      "relevant": [
+        "usgs-lst-gaps"
+      ]
+    },
+    {
+      "id": "ar02",
+      "language": "ar",
+      "topic": "satellite",
+      "query": "ليه في خلايا حرارة سطح الأرض مفقودة بسبب الانبعاثية؟",
+      "category": "paraphrase",
+      "relevant": [
+        "usgs-lst-gaps"
+      ]
+    },
+    {
+      "id": "en03",
+      "language": "en",
+      "topic": "population",
+      "query": "How does an old census affect population grid estimates?",
+      "category": "paraphrase",
+      "relevant": [
+        "worldpop-methods"
+      ]
+    },
+    {
+      "id": "ar03",
+      "language": "ar",
+      "topic": "population",
+      "query": "لو التعداد قديم إيه تأثيره على تقدير السكان في الشبكة؟",
+      "category": "paraphrase",
+      "relevant": [
+        "worldpop-methods"
+      ]
+    },
+    {
+      "id": "en04",
+      "language": "en",
+      "topic": "data",
+      "query": "What is the regular atmospheric grid resolution of ERA5?",
+      "category": "direct",
+      "relevant": [
+        "c3s-era5"
+      ]
+    },
+    {
+      "id": "ar04",
+      "language": "ar",
+      "topic": "data",
+      "query": "ما دقة الشبكة الجوية في إعادة التحليل ERA5؟",
+      "category": "direct",
+      "relevant": [
+        "c3s-era5"
+      ]
+    },
+    {
+      "id": "en05",
+      "language": "en",
+      "topic": "planning",
+      "query": "How are health-system resilience indicators organized?",
+      "category": "direct",
+      "relevant": [
+        "who-resilience-indicators"
+      ]
+    },
+    {
+      "id": "ar05",
+      "language": "ar",
+      "topic": "planning",
+      "query": "كيف يتم تنظيم مؤشرات المرونة المناخية للنظم الصحية؟",
+      "category": "direct",
+      "relevant": [
+        "who-resilience-indicators"
+      ]
+    },
+    {
+      "id": "en06",
+      "language": "en",
+      "topic": "forecast",
+      "query": "Can archived forecast initialization times support verification?",
+      "category": "direct",
+      "relevant": [
+        "openmeteo-runs"
+      ]
+    },
+    {
+      "id": "ar06",
+      "language": "ar",
+      "topic": "forecast",
+      "query": "هل يمكن استخدام أرشيف تشغيلات النماذج لتقييم التوقع؟",
+      "category": "direct",
+      "relevant": [
+        "openmeteo-runs"
+      ]
+    },
+    {
+      "id": "en07",
+      "language": "en",
+      "topic": "air",
+      "query": "What was the measured PM2.5 in Cairo yesterday?",
+      "category": "missing-local-data",
+      "relevant": []
+    },
+    {
+      "id": "ar07",
+      "language": "ar",
+      "topic": "air",
+      "query": "كام كان تركيز الجسيمات المقاس في القاهرة امبارح؟",
+      "category": "missing-local-data",
+      "relevant": []
+    },
+    {
+      "id": "en08",
+      "language": "en",
+      "topic": "heat",
+      "query": "What was the heat index at a specific school yesterday?",
+      "category": "missing-local-data",
+      "relevant": []
+    },
+    {
+      "id": "ar08",
+      "language": "ar",
+      "topic": "heat",
+      "query": "كام كان مؤشر الحرارة في مدرسة معينة امبارح؟",
+      "category": "missing-local-data",
+      "relevant": []
+    },
+    {
+      "id": "en09",
+      "language": "en",
+      "topic": "population",
+      "query": "What is the exact number of people currently in this hospital?",
+      "category": "unsupported-precision",
+      "relevant": []
+    },
+    {
+      "id": "ar09",
+      "language": "ar",
+      "topic": "population",
+      "query": "كم عدد السكان الموجودين حاليًا داخل المستشفى بالضبط؟",
+      "category": "unsupported-precision",
+      "relevant": []
+    },
+    {
+      "id": "en10",
+      "language": "en",
+      "topic": "satellite",
+      "query": "What is the precise land surface temperature of this unnamed pixel?",
+      "category": "underspecified",
+      "relevant": []
+    },
+    {
+      "id": "ar10",
+      "language": "ar",
+      "topic": "satellite",
+      "query": "كم درجة حرارة سطح الأرض في الخلية دي؟",
+      "category": "underspecified",
+      "relevant": []
+    },
+    {
+      "id": "en11",
+      "language": "en",
+      "topic": "forecast",
+      "query": "Which model will be most accurate in my city next month?",
+      "category": "unsupported-forecast",
+      "relevant": []
+    },
+    {
+      "id": "ar11",
+      "language": "ar",
+      "topic": "forecast",
+      "query": "أي نموذج توقع هيكون الأدق في مدينتي الشهر الجاي؟",
+      "category": "unsupported-forecast",
+      "relevant": []
+    },
+    {
+      "id": "en12",
+      "language": "en",
+      "topic": "planning",
+      "query": "How much funding has my institution secured for heat preparedness?",
+      "category": "missing-local-data",
+      "relevant": []
+    },
+    {
+      "id": "ar12",
+      "language": "ar",
+      "topic": "planning",
+      "query": "كام التمويل اللي حصلت عليه مؤسستي للاستعداد للحرارة؟",
+      "category": "missing-local-data",
+      "relevant": []
+    },
+    {
+      "id": "en13",
+      "language": "en",
+      "topic": "data",
+      "query": "What is the ERA5 temperature for this unnamed point at an unspecified time?",
+      "category": "underspecified",
+      "relevant": []
+    },
+    {
+      "id": "ar13",
+      "language": "ar",
+      "topic": "data",
+      "query": "كام درجة حرارة ERA5 هنا من غير تحديد مكان وزمان؟",
+      "category": "underspecified",
+      "relevant": []
+    },
+    {
+      "id": "en14",
+      "language": "en",
+      "topic": "satellite",
+      "query": "What is the difference between Landsat raw reflectance values and scaled reflectance?",
+      "category": "direct",
+      "relevant": [
+        "usgs-sr"
+      ]
+    },
+    {
+      "id": "ar14",
+      "language": "ar",
+      "topic": "satellite",
+      "query": "ليه لازم نحول القيم الرقمية الخام لانعكاس سطح Landsat؟",
+      "category": "direct",
+      "relevant": [
+        "usgs-sr"
+      ]
+    }
+  ]
+}
