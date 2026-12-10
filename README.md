@@ -44,3 +44,6 @@ Opt-in Sentinel-2/Landsat scene catalogue and WorldPop country estimates via a b
 
 ## V0.8 world overview
 Local Natural Earth 1:110m land map, zoom/pan, temperature/AQI point selection, source metadata and optional MapLibre renderer. No external map tiles or API keys. To install optional renderer: `node scripts/install-maplibre.mjs`. See [map documentation](docs/GLOBAL-MAP.md). Real hazard raster overlays remain unimplemented.
+
+## V0.9 scientific research lab
+Offline UTCI/WBGT via pythermalcomfort, Landsat 8/9 C2 L2 raw-DN NDVI with conservative QA, and native-grid GeoJSON export. See [scientific and raster lab](docs/SCIENTIFIC-RASTER-LAB.md). Real scene downloads and web raster overlays remain separate.
