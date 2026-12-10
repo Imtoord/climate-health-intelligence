@@ -33,3 +33,28 @@ import {nasaPowerURL,nasaPowerRows,chartSeries} from '../web/core.js';
 test('NASA requests a bounded UTC historical interval',()=>{const url=nasaPowerURL(-33,151,new Date('2026-12-10T00:00:00Z'));assert.equal(url.hostname,'power.larc.nasa.gov');assert.equal(url.searchParams.get('start'),'20261012');assert.equal(url.searchParams.get('end'),'20261110');assert.equal(url.searchParams.get('time-standard'),'UTC');assert.throws(()=>nasaPowerURL(91,0));});
 test('NASA requires known units, preserves zero and rejects fill values',()=>{const doc={header:{fill_value:-999},parameters:{T2M:{units:'C'},RH2M:{units:'%'},PRECTOTCORR:{units:'mm/day'}},properties:{parameter:{T2M:{20261101:0,20261102:-999,20261031:10},RH2M:{20261101:50,20261102:101},PRECTOTCORR:{20261101:0,20261102:1}}}};const rows=nasaPowerRows(doc,'20261101','20261130');assert.deepEqual(rows,[{date:'2026-11-01',temperature:0,humidity:50,rain:0},{date:'2026-11-02',temperature:null,humidity:null,rain:1}]);doc.parameters.T2M.units='F';assert.equal(nasaPowerRows(doc,'20261101','20261130')[0].temperature,null);assert.deepEqual(nasaPowerRows({},'20261101','20261130'),[]);});
 test('chart series preserve missing gaps and convert temperatures only',()=>{assert.deepEqual(chartSeries([{max:0,us_aqi:0},{max:null,us_aqi:55}],['max','us_aqi'],'F'),[[0,1],[32,null],[0,55]]);});
+
+import {COMPARISON_MODELS,comparisonRequests,comparisonRows,comparisonCoverage,dataProvenance} from '../web/core.js';
+test('comparison requests explicit global models and a common 24-hour UTC grid',()=>{
+ const r=comparisonRequests(1,2,new Date('2026-12-10T08:25:00Z'));
+ assert.equal(r.times.length,24);assert.equal(r.times[1]-r.times[0],3600);
+ for(const k of COMPARISON_MODELS){assert.equal(r.urls[k].searchParams.get('models'),k);assert.equal(r.urls[k].searchParams.get('timezone'),'GMT');assert.equal(r.urls[k].searchParams.get('start_hour'),'2026-12-10T09:00');assert.equal(r.urls[k].searchParams.get('end_hour'),'2026-12-11T08:00');}
+ assert.throws(()=>comparisonRequests(91,2));
+});
+test('comparison matches UTC times and preserves zeros and missing values',()=>{
+ const {times}=comparisonRequests(1,2,new Date('2026-12-10T00:00:00Z'));
+ const payload=(t,v,unit='°C',offset=0)=>({utc_offset_seconds:offset,hourly_units:{temperature_2m:unit},hourly:{time:t,temperature_2m:v}});
+ const rows=comparisonRows({gfs_global:payload([times[1],times[0]],[20,0]),icon_global:payload([times[0],times[2]],[4,30]),ecmwf_ifs025:payload([times[0]],[80],'°F')},times);
+ assert.equal(rows[0].gfs_global,0);assert.equal(rows[0].spread,4);assert.equal(rows[0].ecmwf_ifs025,null);
+ assert.equal(rows[1].spread,null);assert.equal(rows[2].availableModels,1);assert.equal(rows[3].availableModels,0);
+ assert.deepEqual(comparisonCoverage(rows),{hours:24,comparableHours:1,allModelsHours:0,modelHours:{gfs_global:2,icon_global:2,ecmwf_ifs025:0}});
+ const duplicate=comparisonRows({gfs_global:payload([times[0],times[0]],[1,2]),icon_global:payload([times[0]],[3],'°C',3600)},times);
+ assert.equal(duplicate[0].availableModels,0);
+});
+test('provenance does not invent issue time, resolution, or synthetic retrieval',()=>{
+ const weather={timezone:'UTC',current:{time:'2026-12-10T10:00'}};
+ const model=dataProvenance({weather,sample:false,retrieved:'2026-12-10T10:15Z'})[0];
+ assert.equal(model.type,'modeled-estimate');assert.equal(model.modelIssueTime,null);assert.equal(model.nativeResolution,null);assert.equal(model.validTime,'2026-12-10T10:00');
+ const demo=dataProvenance({weather,sample:true,retrieved:'should not appear'})[0];assert.equal(demo.type,'synthetic');assert.equal(demo.retrievedUTC,null);assert.deepEqual(dataProvenance(null),[]);
+});
+test('model comparison charts convert temperature and preserve gaps',()=>{assert.deepEqual(chartSeries([{gfs_global:0,icon_global:null},{gfs_global:10,icon_global:20}],['gfs_global','icon_global'],'F'),[[0,1],[32,50],[null,68]]);});
