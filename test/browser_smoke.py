@@ -78,6 +78,28 @@ try:
         expect(page.locator("#stored-values")).to_contain_text("SIMULATED")
         expect(page.locator("#stored-values")).to_contain_text("30°C")
         expect(page.locator("#dashboard")).to_be_hidden()
+        thermal={"schema":"chi.thermal-research.v1","mode":"synthetic","source":"fixture","units":"C","method_version":"test","utci":0,"wbgt":None}
+        page.locator("#research-file").set_input_files({"name":"thermal.json","mimeType":"application/json","buffer":json.dumps(thermal).encode()})
+        expect(page.locator("#research-mode")).to_contain_text("SYNTHETIC")
+        expect(page.locator("#research-values")).to_contain_text("0 °C")
+        expect(page.locator("#research-values")).to_contain_text("—")
+        raster={"type":"FeatureCollection","features":[{"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[30,20],[30.01,20],[30.01,19.99],[30,19.99],[30,20]]]},"properties":{"row":0,"col":0,"ndvi":0}}],"chi":{"schema":"chi.ndvi-layer.v1","mode":"synthetic","source_crs":"EPSG:4326","source_transform":[.01,0,30,0,-.01,20],"grid_width":2,"grid_height":2,"valid_cells":1,"total_cells":4,"provenance":{"mode":"synthetic","sources":{k:{"dataset":"fixture","version":"1","license":"test","period":"2026-01-01","units":"reflectance"} for k in ("red","nir")}}}}
+        page.locator("#research-file").set_input_files({"name":"ndvi.geojson","mimeType":"application/geo+json","buffer":json.dumps(raster).encode()})
+        expect(page.locator("#research-svg polygon")).to_have_count(1)
+        expect(page.locator("#research-svg")).to_have_attribute("viewBox","0 0 2 2")
+        expect(page.locator("#research-values")).to_contain_text("1/4")
+        with page.expect_download() as dl:
+            page.locator("#research-export").click()
+        with open(dl.value.path(), encoding="utf-8") as fp:
+            exported=json.load(fp)
+            assert exported["data"]["mode"]=="synthetic" and "ring" not in exported["data"]["cells"][0]
+        page.locator("#language").click()
+        expect(page.locator("#research-title")).to_have_text("مساحة البحث العلمي")
+        page.locator("#language").click()
+        page.locator("#research-file").set_input_files({"name":"bad.json","mimeType":"application/json","buffer":b"{}"})
+        expect(page.locator("#research-status")).to_contain_text("Invalid")
+        expect(page.locator("#research-export")).to_be_disabled()
+        page.locator("#research-clear").click()
         page.locator("#demo").click()
         expect(page.locator("#mode")).to_contain_text("SIMULATED")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(24)
