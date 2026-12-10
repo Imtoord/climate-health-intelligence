@@ -65,3 +65,28 @@ export function environmentalReport(state,archive=null){
  const {weather,air,p,sample,retrieved}=state;
  return {schema:'chi.environmental-report.v1',mode:sample?'synthetic-demo':'modeled-estimates',location:!sample&&validCoordinates(p?.latitude,p?.longitude)?{label:locationLabel(p),latitude:p.latitude,longitude:p.longitude}:null,retrievedUTC:retrieved??null,units:{temperature:'C',humidity:'%',particulates:'µg/m³',precipitation:'mm',aqi:'US AQI'},sources:sample?[]:['https://open-meteo.com/en/docs','https://open-meteo.com/en/docs/air-quality-api',...(archive?['https://open-meteo.com/en/docs/historical-weather-api']:[])],weather:weather?{timezone:weather.timezone??null,current:weather.current??null,daily:forecastRows(weather.daily),shadedHeatIndexC:heatIndex(weather.current?.temperature_2m,weather.current?.relative_humidity_2m)}:null,air:air?{timezone:air.timezone??null,current:air.current??null}:null,archive:!sample&&archive?{model:'ERA5 reanalysis',timezone:archive.timezone??null,rows:archive.rows,summary:archiveSummary(archive.rows)}:null,limitations:['Model estimates are not local measurements.','Not an official warning or clinical assessment.','Thirty days do not establish climate trends.']};
 }
+
+export function nasaPowerURL(lat,lon,now=new Date()){
+ if(!validCoordinates(lat,lon)||!(now instanceof Date)||!Number.isFinite(now.getTime()))throw new RangeError('Invalid coordinates or date');
+ const date=offset=>new Date(now.getTime()-offset*86400000).toISOString().slice(0,10).replaceAll('-','');
+ const url=new URL('https://power.larc.nasa.gov/api/temporal/daily/point');
+ url.search=new URLSearchParams({latitude:String(lat),longitude:String(lon),start:date(59),end:date(30),community:'AG',parameters:'T2M,RH2M,PRECTOTCORR',format:'JSON','time-standard':'UTC'});
+ return url;
+}
+export function nasaPowerRows(doc,start,end){
+ if(!/^\d{8}$/.test(start)||!/^\d{8}$/.test(end)||start>end)return [];
+ const series=doc?.properties?.parameter;
+ if(!series||typeof series!=='object')return [];
+ const fill=doc?.header?.fill_value;
+ const valid=(v,min,max)=>Number.isFinite(v)&&v!==fill&&v>=min&&v<=max?v:null;
+ const expected={T2M:['C','°C'],RH2M:['%'],PRECTOTCORR:['mm/day']};
+ const read=(k,d,min,max)=>expected[k].includes(doc?.parameters?.[k]?.units)?valid(series[k]?.[d],min,max):null;
+ const dates=new Set(Object.keys(expected).flatMap(k=>Object.keys(series[k]??{})));
+ return [...dates].filter(d=>/^\d{8}$/.test(d)&&d>=start&&d<=end).sort().map(d=>({date:d.slice(0,4)+'-'+d.slice(4,6)+'-'+d.slice(6,8),temperature:read('T2M',d,-100,80),humidity:read('RH2M',d,0,100),rain:read('PRECTOTCORR',d,0,2000)}));
+}
+export function chartSeries(rows,keys,unit='C'){
+ const tempKeys=new Set(['temperature_2m','min','max','mean','temperature','heat']);
+ const result=[rows.map((_,i)=>i)];
+ for(const key of keys)result.push(rows.map(row=>Number.isFinite(row[key])?(unit==='F'&&tempKeys.has(key)?row[key]*9/5+32:row[key]):null));
+ return result;
+}
