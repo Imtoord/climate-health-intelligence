@@ -20,3 +20,14 @@
 - [ ] Institutional workflow and role-based application access
 - [ ] Licensed live provider verification, privacy/security review, load and backup/restore tests
 - [ ] Public deployment approval; no production claim until all applicable gates pass
+
+## Master plan V2 (supersedes previous ordering)
+See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed at d43565be2c22ed5f54f6cfa472c64f9b41de2022.
+- [x] V0.7 UTC comparison and provenance code, tests and documentation
+- [ ] V0.7 verify final CI and live provider response
+- [ ] B: real geospatial layers and aligned raster pilot
+- [ ] C: validated heat indicators and historical model evaluation
+- [ ] D: curated evidence and decision support
+- [ ] E: institutional identity/tenant isolation
+- [ ] F: route-based UX and accessibility audit
+- [ ] G: security/operations, licensed sources, independent validation and staging acceptance
