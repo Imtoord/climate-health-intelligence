@@ -36,15 +36,28 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     env:
-      DB_PASSWORD: ephemeral-ci-password-not-for-deployment
+      DB_PASSWORD: ephemeral-ci-admin-not-for-deployment
+      CHI_READER_PASSWORD: ephemeral-ci-reader-not-for-deployment
+      CHI_WRITER_PASSWORD: ephemeral-ci-writer-not-for-deployment
     steps:
       - uses: actions/checkout@v4
       - run: docker compose config --quiet
       - run: docker compose up -d --build
-      - run: docker compose exec -T data-api python chi_data.py seed
-      - run: docker compose exec -T data-api python chi_data.py seed
+      - run: docker compose --profile worker run --rm -T ingestion
+      - run: docker compose --profile worker run --rm -T ingestion
       - run: python3 test/data_platform_smoke.py
+      - run: docker compose exec -T data-api python -c "import chi_data; c=chi_data.connect(); assert c.execute(\"SELECT has_table_privilege(current_user, 'chi.observations', 'INSERT')\").fetchone()[0] is False"
       - if: failure()
         run: docker compose logs --tail 100
       - if: always()
         run: docker compose down -v
+
+  scientific:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s test -p 'test_scientific_core.py'
