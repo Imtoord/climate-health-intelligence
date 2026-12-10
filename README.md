@@ -20,3 +20,18 @@ See [sources](docs/DATA-SOURCES.md), [architecture](docs/ARCHITECTURE.md), [road
 
 ## V0.3 prototype additions
 Opt-in OpenStreetMap selected-location view, 30-day ERA5 historical reanalysis, coverage-aware historical summaries, and JSON environmental report with SI units and explicit synthetic/model provenance. Map markers do not measure exposure; 30 days do not establish climate trends. Historical and map services are unavailable in the synthetic demo. Browser tests use fixtures, not live provider verification.
+
+## V0.4 engineering candidate
+Optional Docker Compose data platform: PostgreSQL/PostGIS, private database network, isolated reader and writer credentials, operator-only ingestion (synthetic by default), read-only JSON API and health endpoints. No automatic location collection. The browser remains independent of the data platform. Scientific research functions for NDVI, population exposure and forecast metrics use supplied inputs only.
+
+Copy `.env.example` to `.env`, set three distinct strong local passwords, then:
+```sh
+docker compose up -d --build
+docker compose --profile worker run --rm ingestion
+```
+Open http://localhost:8080 and inspect http://localhost:8090/health/ready. See [release gates](docs/RELEASE-GATES.md). Do not publish the local services directly to the internet.
+
+Python scientific tests: `python -m unittest discover -s test -p 'test_scientific_core.py'`.
+
+### العربية
+أضيفت بنية بيانات اختيارية باستخدام PostgreSQL وPostGIS، مع فصل صلاحيات القراءة والكتابة وتشغيل تجريبي افتراضي. وظائف حساب الغطاء النباتي والتعرض السكاني ودقة التوقعات أدوات بحثية تعتمد على المدخلات المتاحة؛ ليست خريطة مخاطر فعلية أو تشخيصاً. لا يوجد نشر عام أو اعتماد صحي حتى الآن.
