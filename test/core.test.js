@@ -9,3 +9,22 @@ test('NWS heat index rounded reference case and guard',()=>{assert.ok(Math.abs(h
 test('payload validation preserves zero and rejects missing data',()=>{for(const v of [null,{},[],{error:true},{current:{us_aqi:null}}])assert.equal(usablePayload(v,'air'),false);assert.equal(usablePayload({current:{us_aqi:0}},'air'),true);assert.equal(usablePayload({daily:{time:['2027-01-01']}},'weather'),true);});
 
 test('hourly forecast preserves zeros and nulls and excludes past rows',()=>{const data={time:['2027-01-01T00:00','2027-01-01T01:00','2027-01-01T02:00'],us_aqi:[1,0,null]};assert.deepEqual(hourlyRows(data,'2027-01-01T01:00',['us_aqi']),[{time:'2027-01-01T01:00',us_aqi:0},{time:'2027-01-01T02:00',us_aqi:null}]);assert.deepEqual(hourlyRows(data,null,['us_aqi']),[]);});
+
+import {mapLinks,archiveURL,archiveRows,archiveSummary,environmentalReport} from '../web/core.js';
+test('map bounding boxes are valid worldwide and polar embedding is disabled',()=>{
+ assert.equal(mapLinks(100,0),null);
+ const u=new URL(mapLinks(1,179.99).embed);const b=u.searchParams.get('bbox').split(',').map(Number);assert.ok(b[0]<b[2]&&b[2]<=180);
+ assert.equal(mapLinks(89,0).embed,null);
+ assert.equal(new URL(mapLinks(-33.8,151.2).external).hostname,'www.openstreetmap.org');
+});
+test('archive requests a reproducible thirty-day ERA5 window',()=>{
+ const u=archiveURL(1,2,new Date('2026-12-10T00:00:00Z'));assert.equal(u.searchParams.get('start_date'),'2026-11-03');assert.equal(u.searchParams.get('end_date'),'2026-12-02');assert.equal(u.searchParams.get('models'),'era5');assert.throws(()=>archiveURL(91,0));
+});
+test('archive preserves zeros, rejects negative rainfall and counts missing days',()=>{
+ const rows=archiveRows({time:['2026-11-03','2026-11-04','2026-11-04','bad'],temperature_2m_mean:[0,null,12,1],precipitation_sum:[0,-1,3,1]});assert.equal(rows.length,2);assert.deepEqual(archiveSummary(rows),{days:2,temperatureDays:1,precipitationDays:1,mean:0,precipitation:0});assert.equal(archiveSummary([]).mean,null);
+});
+test('report distinguishes simulated from live data and keeps SI units',()=>{
+ const s={p:{name:'X',latitude:1,longitude:2},sample:true,weather:{current:{temperature_2m:30,relative_humidity_2m:50}}};
+ const demo=environmentalReport(s);assert.equal(demo.mode,'synthetic-demo');assert.equal(demo.location,null);assert.deepEqual(demo.sources,[]);assert.equal(demo.units.temperature,'C');
+ const live=environmentalReport({...s,sample:false});assert.equal(live.location.latitude,1);assert.equal(live.mode,'modeled-estimates');assert.equal(environmentalReport(null),null);
+});
