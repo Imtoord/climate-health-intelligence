@@ -11,7 +11,7 @@ from urllib.parse import urlsplit
 
 ROOT=Path(__file__).resolve().parents[1]
 TOPICS=("heat","air","planning","satellite","population","data","forecast")
-HOSTS={"www.who.int","wmo.int","www.weather.gov","www.usgs.gov","hub.worldpop.org","power.larc.nasa.gov","open-meteo.com"}
+HOSTS={"www.who.int","wmo.int","www.weather.gov","www.usgs.gov","hub.worldpop.org","power.larc.nasa.gov","open-meteo.com","climate.copernicus.eu","www.worldpop.org"}
 STOP=set("a an the and or of to for in is what how about من في عن ما هو هي و على كيف ماذا".split())
 ALIASES={"heatwaves":"heatwave","forecasts":"forecast","الحراره":"الحرارة","الهواء":"هواء","التوقعات":"توقعات"}
 def normalize(s):
