@@ -20,6 +20,13 @@ class HybridTests(unittest.TestCase):
         self.assertEqual(idx.rank("warm conditions","air",threshold=.9)["semantic"],[])
         self.assertEqual(idx.rank("what is the","heat",threshold=.9)["hybrid"],[])
         with self.assertRaises(ValueError):idx.rank("heat","heat")
+    def test_extended_operator_corpus(self):
+        from research.local_rag import ROOT, retrieve
+        corpus=load_corpus(ROOT/"research/data/evidence-extended.json")
+        self.assertEqual(len(corpus["entries"]),14)
+        self.assertEqual(len(self.corpus["entries"]),11)
+        self.assertIn("usgs-lst",[e["id"] for e in retrieve(corpus,"surface temperature","satellite")])
+        with self.assertRaises(ValueError):load_cases(corpus)
     def test_benchmark(self):
         cases,_=load_cases(self.corpus)
         self.assertEqual(len(cases),28)
