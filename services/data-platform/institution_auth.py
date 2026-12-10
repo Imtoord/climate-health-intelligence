@@ -2,6 +2,9 @@
 No network discovery, session, token storage, or authorization from JWT role claims.
 """
 import re
+import base64
+import hashlib
+import hmac
 from urllib.parse import urlsplit
 import jwt
 from cryptography.hazmat.primitives.asymmetric import rsa
@@ -42,7 +45,7 @@ class AccessTokenVerifier:
         self._issuer,self._audience,self._client=issuer,audience,client_id
         self._keys=keys
 
-    def verify(self,token):
+    def _verified_access_claims(self,token):
         try:
             if not isinstance(token,str) or len(token)>MAX_TOKEN or not COMPACT.fullmatch(token):
                 raise ValueError()
@@ -66,6 +69,41 @@ class AccessTokenVerifier:
             scope=claims["scope"]
             if not isinstance(scope,str) or len(scope)>2048 or "chi-institution" not in scope.split():
                 raise ValueError()
-            return TrustedIdentity(claims["iss"],claims["sub"])
+            return claims
         except (jwt.PyJWTError,ValueError,TypeError,KeyError,OverflowError,AccessDenied):
             raise AccessDenied("Invalid access token") from None
+
+    def verify(self,token):
+        claims=self._verified_access_claims(token)
+        return TrustedIdentity(claims["iss"],claims["sub"])
+
+    def verify_login(self,id_token,access_token,expected_nonce):
+        """Internal only: tokens from a future trusted authorization-code exchange."""
+        try:
+            access=self._verified_access_claims(access_token)
+            if not isinstance(id_token,str) or len(id_token)>MAX_TOKEN or not COMPACT.fullmatch(id_token):
+                raise ValueError()
+            if not label(expected_nonce):raise ValueError()
+            header=jwt.get_unverified_header(id_token)
+            if set(header)!={"alg","kid","typ"} or header.get("alg")!="RS256" or header.get("typ")!="JWT" or not isinstance(header.get("kid"),str):
+                raise ValueError()
+            key=self._keys.get(header["kid"])
+            if key is None:raise ValueError()
+            claims=jwt.decode(id_token,key,algorithms=["RS256"],issuer=self._issuer,audience=self._client,
+                leeway=5,options={"require":["iss","sub","aud","typ","iat","exp","nonce"],"verify_signature":True})
+            if claims["typ"]!="ID" or claims["iss"]!=access["iss"] or claims["sub"]!=access["sub"] or not label(claims["sub"]):
+                raise ValueError()
+            if claims["aud"] not in (self._client,[self._client]) or claims.get("azp",self._client)!=self._client:
+                raise ValueError()
+            if not isinstance(claims["nonce"],str) or not hmac.compare_digest(claims["nonce"].encode(),expected_nonce.encode()):
+                raise ValueError()
+            iat,exp=claims["iat"],claims["exp"]
+            if type(iat) is not int or type(exp) is not int or not 0<exp-iat<=MAX_LIFETIME:
+                raise ValueError()
+            if "nbf" in claims and (type(claims["nbf"]) is not int or claims["nbf"]>=exp):raise ValueError()
+            if "at_hash" in claims:
+                expected=base64.urlsafe_b64encode(hashlib.sha256(access_token.encode("ascii")).digest()[:16]).rstrip(b"=").decode()
+                if not isinstance(claims["at_hash"],str) or not hmac.compare_digest(claims["at_hash"].encode(),expected.encode()):raise ValueError()
+            return TrustedIdentity(claims["iss"],claims["sub"]),min(exp,access["exp"])
+        except (jwt.PyJWTError,ValueError,TypeError,KeyError,OverflowError,AccessDenied):
+            raise AccessDenied("Invalid login tokens") from None
