@@ -178,6 +178,27 @@ try:
         page.locator("#brief-build").click()
         expect(page.locator("#brief-status")).to_contain_text("No supporting reference matched")
         expect(page.locator("#brief-export")).to_be_disabled()
+        page.locator("#climate-demo").click()
+        expect(page.locator("#climate-mode")).to_contain_text("SYNTHETIC")
+        expect(page.locator("#climate-year")).to_have_value("2025")
+        expect(page.locator("#climate-metrics")).to_contain_text("12/12")
+        page.locator("#climate-year").select_option("2023")
+        expect(page.locator("#climate-metrics")).to_contain_text("11/12")
+        expect(page.locator("#climate-chart .climate-missing")).to_have_count(1)
+        page.locator("#language").click()
+        expect(page.locator("#climate-title")).to_have_text("آلة الزمن المناخية")
+        page.locator("#language").click()
+        with page.expect_download() as dl:
+            page.locator("#climate-export").click()
+        with open(dl.value.path(),encoding="utf-8") as fp:
+            climate=json.load(fp)
+            assert climate["schema"]=="chi.climate-history.v1" and climate["mode"]=="synthetic"
+            assert climate["annual"][2]["anomalyC"] is None
+        page.locator("#climate-file").set_input_files({"name":"invalid-climate.json","mimeType":"application/json","buffer":b"{}"})
+        expect(page.locator("#climate-status")).to_have_text("Invalid climate input.")
+        expect(page.locator("#climate-export")).to_be_disabled()
+        page.locator("#climate-clear").click()
+        expect(page.locator("#climate-content")).to_be_hidden()
         def gis_source(units,scene=False):
             return dict(dataset="fixture",version="1",license="synthetic",period="2026-01-01",units=units,**({"scene_id":"fixture-scene"} if scene else {}))
         lst=dict(schema="chi.landsat-lst.v1",mode="synthetic",units="degC",total_cells=6,valid_cells=1,valid_fraction=1/6,mean_c=29.5,mean_reported_uncertainty_k=1,max_uncertainty_k=3,provenance=dict(mode="synthetic",product="Landsat 8/9 Collection 2 Level 2",processing_level="L2SP",sources=dict(st_b10=gis_source("raw DN",True),qa_pixel=gis_source("bitmask",True),st_qa=gis_source("raw DN",True))))
@@ -391,7 +412,7 @@ try:
         offline_page.locator("#pwa-enable").click()
         expect(offline_page.locator("#pwa-status")).to_contain_text("Offline workspace ready",timeout=25000)
         offline_page.wait_for_function("!!navigator.serviceWorker.controller")
-        keys=offline_page.evaluate("caches.open('chi-public-shell-v25-3').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
+        keys=offline_page.evaluate("caches.open('chi-public-shell-v26-1').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
         assert "/" in keys and "/data/evidence.json" in keys
         assert all(not k.startswith(("/api/","/institution/")) for k in keys)
         offline_context.set_offline(True)
@@ -406,6 +427,8 @@ try:
         offline_page.locator("#copilot-mode").select_option("forecast-evaluation")
         offline_page.locator("#copilot-form button[type=submit]").click()
         expect(offline_page.locator("#copilot-status")).to_contain_text("No answer generated")
+        offline_page.locator("#climate-demo").click()
+        expect(offline_page.locator("#climate-metrics")).to_contain_text("12/12")
         offline_page.locator("#institution-open").click()
         expect(offline_page.locator("#institution-preview-results tbody tr")).to_have_count(4)
         offline_context.set_offline(False)
