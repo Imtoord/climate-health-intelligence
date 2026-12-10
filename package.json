@@ -10,5 +10,5 @@
     "start": "node server.mjs",
     "test": "node --test"
   },
-  "license": "UNLICENSED"
+  "license": "Apache-2.0"
 }
