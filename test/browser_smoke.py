@@ -78,6 +78,11 @@ try:
         expect(page.locator("#stored-values")).to_contain_text("SIMULATED")
         expect(page.locator("#stored-values")).to_contain_text("30°C")
         expect(page.locator("#dashboard")).to_be_hidden()
+        backtest=json.loads("{\"schema\":\"chi.backtest-result.v1\",\"mode\":\"synthetic\",\"variable\":\"temperature_2m\",\"units\":\"C\",\"site\":{\"id\":\"fixture\",\"spatial_support\":\"synthetic point\"},\"reference\":{\"type\":\"synthetic\",\"source\":\"fixture\",\"version\":\"1\"},\"models\":[{\"id\":\"A\",\"source\":\"fixture\",\"version\":\"1\"}],\"lead_hours\":24,\"start\":\"2026-01-02T00:00:00Z\",\"end\":\"2026-01-03T00:00:00Z\",\"as_of\":\"2026-01-04T00:00:00Z\",\"reference_count\":2,\"common_count\":1,\"baseline_count\":0,\"persistence\":{\"pairs\":0,\"missing_pairs\":0,\"mae\":null,\"rmse\":null,\"bias\":null},\"results\":[{\"model\":\"A\",\"coverage\":0.5,\"individual\":{\"pairs\":1,\"missing_pairs\":1,\"mae\":1,\"rmse\":1,\"bias\":-1},\"common\":{\"pairs\":1,\"missing_pairs\":0,\"mae\":1,\"rmse\":1,\"bias\":-1},\"baseline_matched\":{\"pairs\":0,\"missing_pairs\":0,\"mae\":null,\"rmse\":null,\"bias\":null}}]}")
+        page.locator("#research-file").set_input_files({"name":"backtest.json","mimeType":"application/json","buffer":json.dumps(backtest).encode()})
+        expect(page.locator("#research-meta")).to_contain_text("All-model matched cohort")
+        expect(page.locator("#research-meta")).to_contain_text("50%")
+        expect(page.locator("#research-meta")).to_contain_text("Persistence baseline")
         thermal={"schema":"chi.thermal-research.v1","mode":"synthetic","source":"fixture","units":"C","method_version":"test","utci":0,"wbgt":None}
         page.locator("#research-file").set_input_files({"name":"thermal.json","mimeType":"application/json","buffer":json.dumps(thermal).encode()})
         expect(page.locator("#research-mode")).to_contain_text("SYNTHETIC")
