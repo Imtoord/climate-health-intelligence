@@ -17,3 +17,6 @@ Open http://localhost:8080. Live lookup sends the selected city and coordinates 
 
 ## Data and limitations
 See [sources](docs/DATA-SOURCES.md), [architecture](docs/ARCHITECTURE.md), [roadmap](ROADMAP.md), and [agent instructions](AGENTS.md). Free provider endpoints are for non-commercial evaluation; obtain appropriate terms before commercial use. No verified health outcomes, AI model, official public alerts, GIS heatmap, or production deployment yet.
+
+## V0.3 prototype additions
+Opt-in OpenStreetMap selected-location view, 30-day ERA5 historical reanalysis, coverage-aware historical summaries, and JSON environmental report with SI units and explicit synthetic/model provenance. Map markers do not measure exposure; 30 days do not establish climate trends. Historical and map services are unavailable in the synthetic demo. Browser tests use fixtures, not live provider verification.
