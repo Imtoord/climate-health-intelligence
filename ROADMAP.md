@@ -53,3 +53,11 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Unit and browser regression tests added
 - [ ] Verify final CI, real imagery acquisition and independent scientific validation
 - [ ] Historical forecast evaluation, curated evidence, institutional controls, production gates
+
+## V0.12 statistical calibration
+- [x] V0.11 all six CI groups passed (48508815782)
+- [x] Backtest and calibration Python suites executed locally: 8 passed, verified Git blob content
+- [x] Frozen mean bias and linear regression, chronological holdout, common test metrics
+- [ ] Automatic CI integration for these Python tests (prior workflow edit blocked)
+- [ ] Real archived forecast/station data, multi-season validation and independent review
+- [ ] Knowledge base, institutional workflows and remaining production gates
