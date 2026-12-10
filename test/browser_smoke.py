@@ -85,6 +85,11 @@ try:
         expect(page.locator("#daily-chart canvas")).to_have_count(1)
         expect(page.locator("#nasa-load")).to_be_disabled()
         expect(page.locator("#scene-load")).to_be_disabled()
+        expect(page.locator("#global-status")).to_have_text("Local map ready.")
+        assert page.locator("#global-svg path").count()>100
+        expect(page.locator("#global-svg circle")).to_have_count(0)
+        expect(page.locator("#global-focus")).to_be_disabled()
+        expect(page.locator("#global-layer")).to_be_disabled()
         expect(page.locator("#compare-load")).to_be_disabled()
         expect(page.locator("#trust-rows")).to_contain_text("Synthetic fixture")
         assert not model_requests
@@ -111,6 +116,14 @@ try:
         expect(page.locator("#location")).to_contain_text("Example")
         expect(page.locator("#mode")).to_have_text("MODEL ESTIMATES")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(1)
+        expect(page.locator("#global-svg circle")).to_have_count(2)
+        expect(page.locator("#global-value")).to_have_text("86°F")
+        page.locator("#global-layer").select_option("aqi")
+        expect(page.locator("#global-value")).to_have_text("50 US AQI")
+        page.locator("#global-focus").click()
+        assert page.locator("#global-svg").get_attribute("viewBox").endswith("180 90")
+        page.locator("#global-reset").click()
+        expect(page.locator("#global-svg")).to_have_attribute("viewBox","0 0 720 360")
         assert not model_requests
         page.locator("#compare-load").click()
         expect(page.locator("#compare-status")).to_contain_text("Some model values are missing")
