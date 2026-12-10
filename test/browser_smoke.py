@@ -47,6 +47,17 @@ try:
             reply(route,{"header":{"fill_value":-999},"parameters":{"T2M":{"units":"C"},"RH2M":{"units":"%"},"PRECTOTCORR":{"units":"mm/day"}},"properties":{"parameter":{"T2M":{a:20,b:22},"RH2M":{a:50,b:55},"PRECTOTCORR":{a:0,b:1}}}})
         page.route("https://power.larc.nasa.gov/**",nasa_reply)
         page.emulate_media(reduced_motion="reduce")
+        geo_requests=[]
+        def geo_reply(route):
+            geo_requests.append(route.request.url)
+            path=urlparse(route.request.url).path
+            if path.endswith("/scenes"):
+                reply(route,{"schema":"chi.scene-catalog.v1","items":[{"id":"fixture-scene","datetime":"2026-12-01T00:00:00Z","platform":"sentinel-2c","cloudCover":0}]})
+            elif path.endswith("/country-search"):
+                reply(route,{"schema":"chi.country-search.v1","countries":[{"iso3":"KEN","name":"Kenya"}]})
+            else:
+                reply(route,{"schema":"chi.country-population.v1","iso3":"KEN","year":2025,"population":123456,"areaKm2":1000,"density":123.456})
+        page.route("**/api/v1/geo/**",geo_reply)
         page.goto(BASE)
         page.locator("#stored-mode").select_option("synthetic")
         page.locator("#stored-load").click()
@@ -60,6 +71,9 @@ try:
         expect(page.locator("#weather-chart canvas")).to_have_count(1)
         expect(page.locator("#daily-chart canvas")).to_have_count(1)
         expect(page.locator("#nasa-load")).to_be_disabled()
+        expect(page.locator("#scene-load")).to_be_disabled()
+        expect(page.locator("#pop-query")).to_be_disabled()
+        assert not geo_requests
         assert not nasa_requests
         assert page.evaluate("getComputedStyle(document.querySelector('.hero'),'::after').animationName") == "none"
         expect(page.locator("#map-load")).to_be_disabled()
@@ -87,6 +101,16 @@ try:
         expect(page.locator("#nasa-rows tbody tr")).to_have_count(2)
         expect(page.locator("#nasa-chart canvas")).to_have_count(1)
         assert len(nasa_requests)==1
+        assert not geo_requests
+        page.locator("#scene-load").click()
+        expect(page.locator("#scene-rows")).to_contain_text("fixture-scene")
+        expect(page.locator("#scene-rows tbody tr td").last).to_have_text("0")
+        page.locator("#pop-query").fill("Kenya")
+        page.locator("#pop-search button").click()
+        page.locator("#pop-results button").first.click()
+        page.locator("#pop-load").click()
+        expect(page.locator("#pop-values")).to_contain_text("123,456")
+        assert len(geo_requests)==3
         assert not map_requests
         page.locator("#map-load").click()
         expect(page.locator("#map-frame iframe")).to_have_count(1)
@@ -100,6 +124,8 @@ try:
             report = json.load(fp)
             assert report["mode"] == "modeled-estimates" and report["archive"]["summary"]["precipitation"] == 0
             assert report["nasaPower"]["rows"][0]["rain"] == 0
+            assert report["sceneCatalogue"]["items"][0]["id"] == "fixture-scene"
+            assert report["countryPopulation"]["iso3"] == "KEN"
         page.unroute("https://air-quality-api.open-meteo.com/**")
         page.route("https://air-quality-api.open-meteo.com/**", lambda route: route.abort())
         page.locator("#search button[type=submit]").click()
