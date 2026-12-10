@@ -1,5 +1,6 @@
 """Deterministic browser smoke tests; all environmental responses mocked."""
 import json
+from urllib.parse import urlparse, parse_qs
 import subprocess
 import time
 from urllib.request import urlopen
@@ -28,11 +29,23 @@ try:
         page.route("https://geocoding-api.open-meteo.com/**", lambda route: reply(route, {"results":[{"name":"Example","country":"Test country","latitude":1,"longitude":2}]}))
         page.route("https://api.open-meteo.com/**", lambda route: reply(route, weather))
         page.route("https://air-quality-api.open-meteo.com/**", lambda route: reply(route, air))
+        map_requests = []
+        page.route("https://www.openstreetmap.org/**", lambda route: (map_requests.append(route.request.url), route.fulfill(status=200, content_type="text/html", body="<p>Mock map</p>")))
+        def archive_reply(route):
+            args = parse_qs(urlparse(route.request.url).query)
+            reply(route, {"timezone":"UTC","daily":{"time":[args["start_date"][0]],"temperature_2m_mean":[20],"temperature_2m_min":[15],"temperature_2m_max":[25],"precipitation_sum":[0]}})
+        page.route("https://archive-api.open-meteo.com/**", archive_reply)
         page.goto(BASE)
         expect(page.locator("#dashboard")).to_be_hidden()
         page.locator("#demo").click()
         expect(page.locator("#mode")).to_contain_text("SIMULATED")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(24)
+        expect(page.locator("#map-load")).to_be_disabled()
+        expect(page.locator("#archive-load")).to_be_disabled()
+        with page.expect_download() as dl:
+            page.locator("#report-download").click()
+        with open(dl.value.path(), encoding="utf-8") as fp:
+            assert json.load(fp)["mode"] == "synthetic-demo"
         page.locator("#unit").click()
         expect(page.locator("#metrics")).to_contain_text("86°F")
         page.locator("#language").click()
@@ -46,6 +59,18 @@ try:
         expect(page.locator("#location")).to_contain_text("Example")
         expect(page.locator("#mode")).to_have_text("MODEL ESTIMATES")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(1)
+        assert not map_requests
+        page.locator("#map-load").click()
+        expect(page.locator("#map-frame iframe")).to_have_count(1)
+        expect(page.locator("#map-load")).to_be_disabled()
+        page.locator("#archive-load").click()
+        expect(page.locator("#archive-status")).to_contain_text("Some days or values are missing")
+        expect(page.locator("#archive-rows tbody tr")).to_have_count(1)
+        with page.expect_download() as dl:
+            page.locator("#report-download").click()
+        with open(dl.value.path(), encoding="utf-8") as fp:
+            report = json.load(fp)
+            assert report["mode"] == "modeled-estimates" and report["archive"]["summary"]["precipitation"] == 0
         page.unroute("https://air-quality-api.open-meteo.com/**")
         page.route("https://air-quality-api.open-meteo.com/**", lambda route: route.abort())
         page.locator("#search button[type=submit]").click()
