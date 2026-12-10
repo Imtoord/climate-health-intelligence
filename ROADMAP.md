@@ -188,3 +188,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] LST and population aggregation summary validation and bilingual local preview
 - [x] Missingness, population conservation, provenance and unit checks; Node/browser tests added
 - [ ] Confirm latest CI; actual provider data, alignment, exposure and scientific validation remain open
+
+## V0.25.2 spatial co-location research
+- [x] V0.25.1 final CI passed (48640285280)
+- [x] Exact aligned-grid co-location, reference year, provenance and population accounting
+- [x] Four synthetic GeoTIFF tests passed locally on matching Git blobs
+- [ ] Dedicated CI integration, actual data validation, UI and independent scientific review remain open
