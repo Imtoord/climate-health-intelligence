@@ -7,6 +7,8 @@ const strings={
 };
 Object.assign(strings.en,{backtestReference:'Valid reference hours',backtestCommon:'Hours shared by all models',backtestBaseline:'Hours shared with persistence',backtestLead:'Initialization lead (hours)',backtestModel:'Model',backtestCoverage:'Coverage of reference hours',backtestCohort:'All-model matched cohort',backtestBaselineCohort:'Persistence-matched cohort',backtestPersistence:'Persistence baseline',backtestNote:'Results describe only the supplied historical sample, not future accuracy. Temperature errors are in Celsius; smaller MAE/RMSE is better on the same cohort.',backtestPeriod:'Evaluation period (UTC)'});
 Object.assign(strings.ar,{backtestReference:'ساعات المرجع الصالحة',backtestCommon:'الساعات المشتركة بين جميع النماذج',backtestBaseline:'الساعات المشتركة مع المرجع البسيط',backtestLead:'مدة التوقع من التهيئة (ساعات)',backtestModel:'النموذج',backtestCoverage:'تغطية ساعات المرجع',backtestCohort:'العينة المشتركة بين النماذج',backtestBaselineCohort:'العينة المشتركة مع مرجع الاستمرار',backtestPersistence:'مرجع استمرار آخر قياس متاح',backtestNote:'النتائج تصف العينة التاريخية المقدمة فقط ولا تضمن الدقة المستقبلية. أخطاء الحرارة بالدرجة المئوية؛ الأقل في MAE وRMSE أفضل ضمن العينة نفسها.',backtestPeriod:'فترة التقييم (UTC)'});
+Object.assign(strings.en,{calibrationTitle:'Frozen statistical correction',calibrationTrain:'Training reference hours',calibrationTest:'Held-out reference hours',calibrationCommon:'Matched test hours',calibrationFreeze:'Training freeze (UTC)',calibrationRaw:'Raw forecast',calibrationBias:'Mean bias correction',calibrationLinear:'Linear regression',calibrationMethod:'Method',calibrationOutside:'Outside physical input range',calibrationUnavailable:'Linear fit unavailable (constant training predictor)',calibrationNote:'All methods are evaluated on the same held-out hours. These results do not establish future skill or an operational model. No method is selected automatically.',calibrationCoefficients:'Fitted coefficients',calibrationTrainingPairs:'Training pairs',calibrationMeanBias:'Mean bias',calibrationSlope:'Slope',calibrationIntercept:'Intercept'});
+Object.assign(strings.ar,{calibrationTitle:'التصحيح الإحصائي بتدريب ثابت',calibrationTrain:'ساعات مرجع التدريب',calibrationTest:'ساعات المرجع للاختبار المنفصل',calibrationCommon:'ساعات الاختبار المشتركة',calibrationFreeze:'وقت تثبيت التدريب (UTC)',calibrationRaw:'التوقع الأصلي',calibrationBias:'تصحيح متوسط الانحياز',calibrationLinear:'الانحدار الخطي',calibrationMethod:'الطريقة',calibrationOutside:'خارج نطاق المدخلات الفيزيائية',calibrationUnavailable:'الانحدار غير متاح (قيم التوقع ثابتة أثناء التدريب)',calibrationNote:'تُقيّم جميع الطرق على ساعات الاختبار المنفصلة نفسها. لا تثبت هذه النتائج الدقة المستقبلية أو الجاهزية التشغيلية، ولا تُختار أي طريقة تلقائيًا.',calibrationCoefficients:'المعاملات المقدرة',calibrationTrainingPairs:'أزواج التدريب',calibrationMeanBias:'متوسط الانحياز',calibrationSlope:'الميل',calibrationIntercept:'الثابت'});
 const t=k=>strings[language][k]??k;
 function el(tag,value,cls){const e=document.createElement(tag);e.textContent=value;if(cls)e.className=cls;return e;}
 function metric(label,value){const e=el('article','','metric');e.append(el('span',label),el('strong',value));return e;}
@@ -36,6 +38,29 @@ function render(){
   };
   table(t('backtestCohort'),report.results.map(r=>({model:r.model,coverage:r.coverage,metrics:r.common})),true);
   table(t('backtestBaselineCohort'),[...report.results.map(r=>({model:r.model,metrics:r.baseline_matched})),{model:t('backtestPersistence'),metrics:report.persistence}],false);
+  return;
+ }
+ if(report.kind==='calibration'){
+  root.append(metric(t('calibrationTrain'),String(report.trainingReferenceCount)),metric(t('calibrationTest'),String(report.testReferenceCount)),metric(t('calibrationCommon'),String(report.commonTestCount)),metric(t('backtestLead'),String(report.leadHours)));
+  metadata.append(el('h3',t('calibrationTitle')),el('p',t('calibrationFreeze')+': '+report.trainingFreeze),el('p',t('backtestPeriod')+': '+report.start+' — '+report.end),el('p',t('researchSource')+': '+[report.reference.type,report.reference.source,report.reference.version].join(' · ')),el('p',report.site.id+' · '+report.site.spatialSupport),el('p',t('calibrationNote')));
+  for(const m of report.models)metadata.append(el('p',[m.id,m.source,m.version].join(' · ')));
+  const table=(caption,headers,rows)=>{
+   const wrap=el('div','','table-scroll'),tab=el('table',''),head=el('thead',''),tr=el('tr','');
+   tab.append(el('caption',caption));for(const k of headers){const th=el('th',k);th.scope='col';tr.append(th);}
+   head.append(tr);tab.append(head);const body=el('tbody','');
+   for(const r of rows){const row=el('tr','');for(const value of r)row.append(el('td',String(value)));body.append(row);}
+   tab.append(body);wrap.append(tab);metadata.append(wrap);
+  };
+  const rows=[],coeff=[];
+  for(const r of report.results){
+   coeff.push([r.model,r.trainingPairs,fmt(r.testCoverage*100)+'%',fmt(r.coefficients.meanBias),fmt(r.coefficients.slope),fmt(r.coefficients.intercept)]);
+   for(const [name,m,out] of [['calibrationRaw',r.raw,0],['calibrationBias',r.biasCorrected,r.biasOutOfDomain],['calibrationLinear',r.linear,r.linearOutOfDomain]]){
+    rows.push([r.model,t(name),m?m.pairs:'—',fmt(m?.mae),fmt(m?.rmse),fmt(m?.bias),out??'—']);
+   }
+   if(!r.linear)metadata.append(el('p',r.model+': '+t('calibrationUnavailable')));
+  }
+  table(t('calibrationCommon'),[t('backtestModel'),t('calibrationMethod'),'N','MAE (°C)','RMSE (°C)','Bias (°C)',t('calibrationOutside')],rows);
+  table(t('calibrationCoefficients'),[t('backtestModel'),t('calibrationTrainingPairs'),t('backtestCoverage'),t('calibrationMeanBias')+' (°C)',t('calibrationSlope'),t('calibrationIntercept')+' (°C)'],coeff);
   return;
  }
  const stats=ndviStats(report);
