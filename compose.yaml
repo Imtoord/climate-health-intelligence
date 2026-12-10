@@ -5,33 +5,55 @@ services:
     read_only: true
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
+    restart: unless-stopped
   db:
     image: postgis/postgis:16-3.7
     environment:
       POSTGRES_DB: chi
       POSTGRES_USER: chi
       POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in local .env}
+      CHI_READER_PASSWORD: ${CHI_READER_PASSWORD:?set reader password}
+      CHI_WRITER_PASSWORD: ${CHI_WRITER_PASSWORD:?set writer password}
     volumes:
       - chi-data:/var/lib/postgresql/data
       - ./infra/db/001_initial.sql:/docker-entrypoint-initdb.d/20-chi.sql:ro
+      - ./infra/db/002_roles.sh:/docker-entrypoint-initdb.d/21-roles.sh:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U chi -d chi"]
       interval: 5s
       timeout: 3s
       retries: 20
     networks: [data]
+    restart: unless-stopped
   data-api:
     build: services/data-platform
     environment:
       DB_HOST: db
-      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in local .env}
+      DB_USER: chi_reader
+      DB_PASSWORD: ${CHI_READER_PASSWORD:?set reader password}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports: ["127.0.0.1:8090:8090"]
+    networks: [data, default]
+    read_only: true
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: ["ALL"]
+    restart: unless-stopped
+  ingestion:
+    profiles: [worker]
+    build: services/data-platform
+    command: ["python","chi_data.py","seed"]
+    environment:
+      DB_HOST: db
+      DB_USER: chi_writer
+      DB_PASSWORD: ${CHI_WRITER_PASSWORD:?set writer password}
       CHI_ALLOW_NONCOMMERCIAL_LIVE: ${CHI_ALLOW_NONCOMMERCIAL_LIVE:-no}
       CHI_LOCATIONS_JSON: ${CHI_LOCATIONS_JSON:-[]}
     depends_on:
       db:
         condition: service_healthy
-    ports: ["127.0.0.1:8090:8090"]
-    networks: [data]
+    networks: [data, default]
     read_only: true
     security_opt: ["no-new-privileges:true"]
     cap_drop: ["ALL"]
@@ -39,3 +61,4 @@ volumes:
   chi-data:
 networks:
   data:
+    internal: true
