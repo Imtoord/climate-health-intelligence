@@ -9,6 +9,29 @@ function requireThat(ok){if(!ok)throw new Error('Invalid research report');}
 export function parseResearch(raw){
  requireThat(typeof raw==='string'&&raw.length<=MAX_FILE_BYTES);
  const d=JSON.parse(raw);requireThat(object(d));
+ if(d.schema==='chi.landsat-lst.v1'||d.schema==='chi.population-aggregation.v1'){
+  requireThat(mode(d.mode)&&object(d.provenance)&&d.provenance.mode===d.mode&&object(d.provenance.sources));
+  const source=(key,units,scene=false)=>{
+   const s=d.provenance.sources[key];
+   requireThat(object(s)&&['dataset','version','license','period','units'].every(k=>text(s[k]))&&s.units===units&&(!scene||text(s.scene_id)));
+   return {key,dataset:s.dataset,version:s.version,license:s.license,period:s.period,units:s.units,...(scene?{sceneId:s.scene_id}:{})};
+  };
+  if(d.schema==='chi.landsat-lst.v1'){
+   const n=d.total_cells,v=d.valid_cells;
+   requireThat(d.units==='degC'&&d.provenance.product==='Landsat 8/9 Collection 2 Level 2'&&d.provenance.processing_level==='L2SP'&&integer(n,1,1000000)&&integer(v,0,n)&&finite(d.valid_fraction)&&Math.abs(d.valid_fraction-v/n)<=1e-9);
+   requireThat(finite(d.max_uncertainty_k)&&d.max_uncertainty_k>0&&d.max_uncertainty_k<=100);
+   requireThat(v===0?d.mean_c===null&&d.mean_reported_uncertainty_k===null:finite(d.mean_c)&&d.mean_c>=-125&&d.mean_c<=101&&finite(d.mean_reported_uncertainty_k)&&d.mean_reported_uncertainty_k>=0&&d.mean_reported_uncertainty_k<=d.max_uncertainty_k+1e-8);
+   const sources=[source('st_b10','raw DN',true),source('qa_pixel','bitmask',true),source('st_qa','raw DN',true)];
+   requireThat(sources.every(s=>s.sceneId===sources[0].sceneId&&s.period===sources[0].period));
+   return {kind:'landsat-lst',mode:d.mode,units:'degC',totalCells:n,validCells:v,validFraction:v/n,meanC:d.mean_c,meanUncertaintyK:d.mean_reported_uncertainty_k,maxUncertaintyK:d.max_uncertainty_k,sources};
+  }
+  const n=d.input_cells,m=d.missing_input_cells,b=d.output_cells,c=d.complete_output_cells,f=d.factor;
+  requireThat(integer(f,2,32)&&integer(n,1,1000000)&&integer(m,0,n)&&integer(b,1,n)&&b*f*f===n&&integer(c,0,b));
+  requireThat(b-c<=m&&m<=(b-c)*f*f);
+  const known=d.known_input_population,out=d.output_population,excluded=d.known_population_in_incomplete_blocks;
+  requireThat([known,out,excluded].every(x=>finite(x)&&x>=0&&x<=1e15)&&Math.abs(known-out-excluded)<=Math.max(1e-8,known*1e-12)&&known<=(n-m)*1e9&&out<=c*f*f*1e9&&excluded<=((b-c)*f*f-m)*1e9);
+  return {kind:'population-aggregation',mode:d.mode,factor:f,inputCells:n,missingInputCells:m,outputCells:b,completeOutputCells:c,knownPopulation:known,outputPopulation:out,excludedKnownPopulation:excluded,sources:[source('population','people per cell')]};
+ }
  if(d.schema==='chi.thermal-research.v1'){
   requireThat(mode(d.mode)&&text(d.source)&&d.units==='C'&&text(d.method_version));
   requireThat([d.utci,d.wbgt].every(v=>v===null||finite(v)&&v>=-100&&v<=100));
