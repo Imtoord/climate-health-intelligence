@@ -58,6 +58,19 @@ try:
             else:
                 reply(route,{"schema":"chi.country-population.v1","iso3":"KEN","year":2025,"population":123456,"areaKm2":1000,"density":123.456})
         page.route("**/api/v1/geo/**",geo_reply)
+        model_requests=[]
+        def model_reply(route):
+            q=parse_qs(urlparse(route.request.url).query)
+            model=q["models"][0]
+            model_requests.append(model)
+            from datetime import datetime,timezone
+            start=int(datetime.fromisoformat(q["start_hour"][0]).replace(tzinfo=timezone.utc).timestamp())
+            if model=="ecmwf_ifs025":
+                route.fulfill(status=503,body="unavailable")
+                return
+            value=20 if model=="gfs_global" else 22
+            reply(route,{"utc_offset_seconds":0,"hourly_units":{"temperature_2m":"°C"},"hourly":{"time":[start+i*3600 for i in range(24)],"temperature_2m":[value]*24}})
+        page.route("https://api.open-meteo.com/v1/forecast?*models=*",model_reply)
         page.goto(BASE)
         page.locator("#stored-mode").select_option("synthetic")
         page.locator("#stored-load").click()
@@ -72,6 +85,9 @@ try:
         expect(page.locator("#daily-chart canvas")).to_have_count(1)
         expect(page.locator("#nasa-load")).to_be_disabled()
         expect(page.locator("#scene-load")).to_be_disabled()
+        expect(page.locator("#compare-load")).to_be_disabled()
+        expect(page.locator("#trust-rows")).to_contain_text("Synthetic fixture")
+        assert not model_requests
         expect(page.locator("#pop-query")).to_be_disabled()
         assert not geo_requests
         assert not nasa_requests
@@ -95,6 +111,14 @@ try:
         expect(page.locator("#location")).to_contain_text("Example")
         expect(page.locator("#mode")).to_have_text("MODEL ESTIMATES")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(1)
+        assert not model_requests
+        page.locator("#compare-load").click()
+        expect(page.locator("#compare-status")).to_contain_text("Some model values are missing")
+        expect(page.locator("#compare-rows tbody tr")).to_have_count(24)
+        expect(page.locator("#compare-chart canvas")).to_have_count(1)
+        expect(page.locator("#compare-coverage")).to_contain_text("24/24")
+        assert set(model_requests)=={"gfs_global","icon_global","ecmwf_ifs025"}
+        expect(page.locator("#trust-rows")).to_contain_text("Modeled estimate")
         assert not nasa_requests
         page.locator("#nasa-load").click()
         expect(page.locator("#nasa-status")).to_contain_text("Some NASA days or values are missing")
@@ -126,6 +150,9 @@ try:
             assert report["nasaPower"]["rows"][0]["rain"] == 0
             assert report["sceneCatalogue"]["items"][0]["id"] == "fixture-scene"
             assert report["countryPopulation"]["iso3"] == "KEN"
+            assert report["forecastComparison"]["coverage"]["comparableHours"] == 24
+            assert report["forecastComparison"]["rows"][0]["spread"] == 2
+            assert report["provenance"][0]["modelIssueTime"] is None
         page.unroute("https://air-quality-api.open-meteo.com/**")
         page.route("https://air-quality-api.open-meteo.com/**", lambda route: route.abort())
         page.locator("#search button[type=submit]").click()
