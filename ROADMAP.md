@@ -141,3 +141,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Validation and mocked-model tests added to scientific CI
 - [ ] Verify new CI, real local inference, multilingual benchmark and independent scientific review
 - [ ] Semantic retrieval, larger corpus, free-form research generation and UI integration remain open
+
+## V0.24.1 hybrid retrieval experiment
+- [x] V0.24 final CI passed (48573981877)
+- [x] Optional local E5 adapter, cosine ranking, RRF and 28-case bilingual development benchmark
+- [x] Separate 14-record operator corpus, unchanged browser corpus
+- [x] CI commands for synthetic vector tests and actual BM25 baseline
+- [ ] Confirm CI results; real semantic inference and independently labeled evaluation remain open
