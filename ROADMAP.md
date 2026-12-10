@@ -212,3 +212,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Local climate input, synthetic demo, year selection, charts, bilingual tables and export
 - [x] Node/browser tests and offline cache revision; browser runner pinned to Ubuntu 24.04
 - [ ] Confirm new CI and real historical provider validation, multi-site comparison and trend methods
+
+## V0.26.2 multi-site climate comparison
+- [x] V0.26.1 final CI passed (48670049924)
+- [x] 2–5 compatible site inputs, site-specific normals, common-month cohort and complete annual comparisons
+- [x] Bilingual local UI, synthetic demo, export, Node/browser tests and offline cache
+- [ ] Confirm CI; real provider validation, trend methodology and scenario research remain open
