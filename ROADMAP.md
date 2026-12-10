@@ -71,3 +71,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Unit and browser tests added
 - [ ] Verify latest CI and independent scientific/editorial review
 - [ ] Evidence-grounded decision drafts, institutional controls and production gates
+
+## V0.14 research pipeline
+- [x] V0.13 all six CI groups passed (48547434220)
+- [x] Deterministic evidence retrieval, source-bound brief assembly and citation consistency check
+- [x] Bilingual preview, explicit no-match and local export, unit and browser tests
+- [ ] Verify latest CI; broader independent retrieval evaluation and optional semantic/generative RAG
+- [ ] Human-reviewed decision support, institutional access, production gates
