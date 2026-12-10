@@ -5,4 +5,8 @@ test('HTTP allowlist and headers',async t=>{
  const base='http://127.0.0.1:8080';const r=await fetch(base);assert.equal(r.status,200);assert.match(await r.text(),/ClimateHealth/);assert.equal(r.headers.get('x-content-type-options'),'nosniff');assert.match(r.headers.get('content-security-policy'),/frame-ancestors 'none'/);
  assert.equal((await fetch(base+'/package.json')).status,404);assert.equal((await fetch(base+'/app.js',{method:'POST'})).status,404);assert.equal((await fetch(base+'/core.js')).status,200);
  assert.equal(await (await fetch(base,{method:'HEAD'})).text(),'');
+ assert.equal((await fetch(base+'/api/v1/geo/scenes?lat=100&lon=0')).status,400);
+ assert.equal((await fetch(base+'/api/v1/geo/population?iso3=KEN&year=2031')).status,400);
+ assert.equal((await fetch(base+'/api/v1/geo/country-search?q=x')).status,400);
+ assert.equal((await fetch(base+'/api/v1/geo/scenes',{method:'POST'})).status,405);
 });
