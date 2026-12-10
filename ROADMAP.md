@@ -107,3 +107,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Identity SQL and backend integration tests added to disposable CI runner
 - [ ] Confirm latest CI and backend integration results
 - [ ] OIDC authentication, sessions and institutional HTTP endpoints; no live access yet
+
+## V0.19 token verification foundation
+- [x] V0.18 latest CI passed (48563945307)
+- [x] Offline RS256 token verifier, public-key rotation fixtures and denial tests
+- [x] Authentication and backtest/calibration CI checks passed on implementation commit 8a0690e648c63d0e7b01938461a19a6559a8589d (48565020227)
+- [ ] Real Keycloak token compatibility, OIDC login and secure server sessions
+- [ ] Institutional HTTP authorization and dashboard
