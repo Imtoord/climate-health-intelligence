@@ -62,6 +62,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: python -m unittest discover -s test -p 'test_scientific_core.py'
+      - run: python -m unittest discover -s test -p 'test_backtest.py'
+      - run: python -m unittest discover -s test -p 'test_calibration.py'
 
   gis:
     runs-on: ubuntu-latest
@@ -85,3 +87,14 @@ jobs:
           python-version: '3.12'
       - run: python -m pip install -r research/requirements-thermal.txt
       - run: python -m unittest discover -s test -p 'test_thermal_lab.py'
+
+  authentication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r services/data-platform/requirements-auth.txt
+      - run: python -m unittest discover -s test -p 'test_institution_auth.py'
