@@ -12,3 +12,6 @@ Acquire approved archived runs and station reference data; validate original iss
 References:
 https://scikit-learn.org/stable/modules/generated/sklearn.model_selection.TimeSeriesSplit.html
 https://confluence.ecmwf.int/spaces/FUG/pages/673551834/Section+12.A+Statistical+Concepts+-+Deterministic+Data
+
+## Local report preview
+Open calibration.json in the existing Scientific research workspace. The browser validates the result schema, chronological bounds, sample counts, model identity, coefficient availability, metric consistency and out-of-domain counts. View raw, bias-corrected and linear results on the same held-out sample, plus fitted coefficients, reference and freeze metadata. Errors are Celsius differences even when dashboard temperature units change. No method is automatically selected; no upload, live inference or independent source authentication. Browser preview exports a separate sanitized research artifact. New JS and browser regression tests are included.
