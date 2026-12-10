@@ -156,3 +156,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Provider access and licensing research; synthetic GIS test added to CI
 - [ ] Confirm new CI; validate actual scenes and population raster product metadata
 - [ ] Live data access, scientifically justified alignment and exposure validation remain open
+
+## V0.24.2 retrieval challenge
+- [x] V0.24.1 final CI passed (48597825997)
+- [x] 18-record operator corpus and 28-case in-domain bilingual challenge
+- [x] Per-language/category metrics, corpus/benchmark hashes and CI commands
+- [ ] Verify final CI; independent labels, real dense/hybrid inference and source-provider tests remain open
