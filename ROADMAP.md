@@ -148,3 +148,11 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Separate 14-record operator corpus, unchanged browser corpus
 - [x] CI commands for synthetic vector tests and actual BM25 baseline
 - [ ] Confirm CI results; real semantic inference and independently labeled evaluation remain open
+
+## V0.25 satellite and population research
+- [x] V0.24.1 final CI passed (48597825997); editorial BM25 benchmark recorded
+- [x] Landsat L2SP surface temperature with same-scene metadata and QA/uncertainty filtering
+- [x] Exact population count block aggregation with explicit missingness and conservation checks
+- [x] Provider access and licensing research; synthetic GIS test added to CI
+- [ ] Confirm new CI; validate actual scenes and population raster product metadata
+- [ ] Live data access, scientifically justified alignment and exposure validation remain open
