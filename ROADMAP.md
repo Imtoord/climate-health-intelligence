@@ -121,3 +121,9 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Synthetic session tests added to authentication CI
 - [ ] Confirm new CI and real Keycloak integration, code exchange and HTTP session lifecycle
 - [ ] Institutional API and dashboard
+
+## V0.22 institutional preview
+- [x] V0.21 general CI passed (48569095478); new API tests excluded and still unverified
+- [x] Bilingual synthetic read-only institutional dashboard with role illustrations and filters
+- [x] Node and browser tests added
+- [ ] Confirm latest CI; validate institutional API and actual OIDC before real dashboard integration
