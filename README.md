@@ -56,3 +56,6 @@ Offline frozen mean-bias correction and linear regression, chronological holdout
 
 ## V0.12 calibration report preview
 Use research.calibration to produce local JSON, then open it in Scientific research workspace to compare raw and corrected held-out results. See [calibration](docs/CALIBRATION.md). No live model deployment.
+
+## V0.13 scientific evidence library
+Load the curated bilingual evidence index in the dashboard, search locally by terms or topic, and open official references. No API key or generative AI required. See [evidence library](docs/EVIDENCE-LIBRARY.md).
