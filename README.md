@@ -41,3 +41,6 @@ Locally hosted uPlot charts, responsive Arabic/English navigation, reduced-motio
 
 ## V0.6 geospatial discovery
 Opt-in Sentinel-2/Landsat scene catalogue and WorldPop country estimates via a bounded same-origin gateway. See [source contracts](docs/GEO-SOURCES.md). No account or key is needed for these baseline catalogue endpoints. These are metadata and country-level estimates; live raster acquisition and validated local exposure mapping remain separate.
+
+## V0.8 world overview
+Local Natural Earth 1:110m land map, zoom/pan, temperature/AQI point selection, source metadata and optional MapLibre renderer. No external map tiles or API keys. To install optional renderer: `node scripts/install-maplibre.mjs`. See [map documentation](docs/GLOBAL-MAP.md). Real hazard raster overlays remain unimplemented.
