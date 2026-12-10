@@ -114,3 +114,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Authentication and backtest/calibration CI checks passed on implementation commit 8a0690e648c63d0e7b01938461a19a6559a8589d (48565020227)
 - [ ] Real Keycloak token compatibility, OIDC login and secure server sessions
 - [ ] Institutional HTTP authorization and dashboard
+
+## V0.20 session foundation
+- [x] V0.19 latest CI passed (48565222103)
+- [x] Single-use login transaction, PKCE S256, signed ID/access token binding, bounded server-side session and CSRF/logout helpers
+- [x] Synthetic session tests added to authentication CI
+- [ ] Confirm new CI and real Keycloak integration, code exchange and HTTP session lifecycle
+- [ ] Institutional API and dashboard
