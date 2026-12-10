@@ -1,0 +1,13 @@
+# V0.11 — fixed-lead historical verification
+Run locally from repository root: python -m research.backtest input.json --output result.json
+Test: python -m unittest discover -s test -p 'test_backtest.py'
+The evaluator uses Python standard library and existing forecast_metrics. No API key, training or network access. Input schema chi.backtest-input.v1, mode synthetic or research-input, variable temperature_2m, units C. Specify site id/spatial_support, reference type (station/reanalysis/synthetic), source/version, models [{id,source,version}], lead_hours (1–168), start/end (half-open UTC), as_of. Observations contain site_id, valid_time, available_at, value. Forecasts contain site_id, model, initialization, available_at, valid_time, value. Hourly UTC grid, exact fixed initialization lead, initialization <= publication < valid time. Reference observations must be available by as_of. Null values remain missing; duplicates, wrong site, inconsistent timing and future cutoff rejected. Supply genuinely archived forecasts, not reconstructed observations. Input sources and alignment are operator-attested.
+## Evaluation
+MAE, RMSE and signed mean error (forecast minus reference) use Celsius differences. Individual coverage denominator is number of valid reference observations, not all possible hours. Common cohort requires all declared models and reference at same valid time. Persistence uses most recent valid reference observation within 24 hours before initialization that was actually available at initialization. Compare persistence and models only on that common baseline cohort. Missing cohorts return null. No model ranking, tuning, health inference or future accuracy guarantee. Reference station vs reanalysis is explicitly labeled; reanalysis is not ground truth. Initialization lead differs from publication lead. Complete-case sampling can introduce selection bias.
+## Interface
+Import result JSON into local Scientific research workspace; tables show model comparison, coverage and persistence-matched cohort with separate export. No upload or city linkage. Results not independently authenticated. CLI tests are included; adding the Python test command to CI was blocked during this session, so do not treat general scientific CI success as backtest test success.
+## Research
+https://open-meteo.com/en/docs/single-runs-api — exact initialization archived runs.
+https://open-meteo.com/en/docs/previous-runs-api — fixed lead offsets.
+https://www.weather.gov/aprfc/Verification — mean error and RMSE.
+Live archive and station acquisition, verified availability metadata, matching spatial support and independent calibration remain open. Check hosted plan terms before use; do not assume historical endpoints are free.
