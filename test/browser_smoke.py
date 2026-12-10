@@ -78,6 +78,27 @@ try:
         expect(page.locator("#stored-values")).to_contain_text("SIMULATED")
         expect(page.locator("#stored-values")).to_contain_text("30°C")
         expect(page.locator("#dashboard")).to_be_hidden()
+        page.locator("#decision-build").click()
+        expect(page.locator("#decision-status")).to_contain_text("Human review required")
+        expect(page.locator("#decision-results")).to_contain_text("Planning only")
+        expect(page.locator("#decision-results")).to_contain_text("Value unavailable")
+        expect(page.locator("#decision-results article")).to_have_count(4)
+        with page.expect_download() as dl:
+            page.locator("#decision-export").click()
+        with open(dl.value.path(),encoding="utf-8") as fp:
+            decision=json.load(fp)
+            assert decision["schema"]=="chi.decision-draft.v1"
+            assert decision["context"]["mode"]=="planning-only"
+            assert decision["context"]["location"] is None
+            assert decision["reviewStatus"]=="human-review-required"
+        page.locator("#decision-topic").select_option("air")
+        expect(page.locator("#decision-export")).to_be_disabled()
+        page.locator("#decision-build").click()
+        expect(page.locator("#decision-results article")).to_have_count(2)
+        page.locator("#language").click()
+        expect(page.locator("#decision-title")).to_have_text("مساحة دعم القرارات")
+        expect(page.locator("#decision-status")).to_contain_text("مراجعة بشرية مطلوبة")
+        page.locator("#language").click()
         page.locator("#evidence-load").click()
         expect(page.locator("#evidence-results article")).to_have_count(11)
         page.locator("#evidence-query").fill("heat index")
@@ -153,6 +174,18 @@ try:
         page.locator("#research-clear").click()
         page.locator("#demo").click()
         expect(page.locator("#mode")).to_contain_text("SIMULATED")
+        expect(page.locator("#decision-export")).to_be_disabled()
+        page.locator("#decision-topic").select_option("heat")
+        page.locator("#decision-build").click()
+        expect(page.locator("#decision-results")).to_contain_text("Synthetic example")
+        expect(page.locator("#decision-results")).to_contain_text("30 C")
+        with page.expect_download() as dl:
+            page.locator("#decision-export").click()
+        with open(dl.value.path(),encoding="utf-8") as fp:
+            decision=json.load(fp)
+            assert decision["context"]["mode"]=="synthetic"
+            assert decision["context"]["location"] is None
+
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(24)
         expect(page.locator("#weather-chart canvas")).to_have_count(1)
         expect(page.locator("#daily-chart canvas")).to_have_count(1)
@@ -197,6 +230,12 @@ try:
         assert page.locator("#global-svg").get_attribute("viewBox").endswith("180 90")
         page.locator("#global-reset").click()
         expect(page.locator("#global-svg")).to_have_attribute("viewBox","0 0 720 360")
+        expect(page.locator("#decision-export")).to_be_disabled()
+        page.locator("#decision-topic").select_option("air")
+        page.locator("#decision-build").click()
+        expect(page.locator("#decision-results")).to_contain_text("Modeled estimates")
+        expect(page.locator("#decision-results")).to_contain_text("Example")
+        expect(page.locator("#decision-results")).to_contain_text("50 US AQI")
         assert not model_requests
         page.locator("#compare-load").click()
         expect(page.locator("#compare-status")).to_contain_text("Some model values are missing")
