@@ -78,3 +78,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Bilingual preview, explicit no-match and local export, unit and browser tests
 - [ ] Verify latest CI; broader independent retrieval evaluation and optional semantic/generative RAG
 - [ ] Human-reviewed decision support, institutional access, production gates
+
+## V0.15 decision drafts
+- [x] V0.14 all six CI jobs passed (48553767824)
+- [x] Local bilingual planning worksheets, evidence, data gaps, context invalidation and export
+- [x] Unit/browser tests added
+- [ ] Verify latest CI; independent review and authorized institutional workflows
+- [ ] Authentication, tenant isolation, production operations and scientific gates
