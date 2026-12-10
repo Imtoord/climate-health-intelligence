@@ -31,3 +31,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [ ] E: institutional identity/tenant isolation
 - [ ] F: route-based UX and accessibility audit
 - [ ] G: security/operations, licensed sources, independent validation and staging acceptance
+
+## V0.8 geospatial UI
+- [x] V0.7 all five CI groups verified at 7c06cbb43fa8eb623f75308f01944ae518f33408
+- [x] Local world map, geographic point indicators and bilingual controls
+- [x] Optional MapLibre asset installation and fallback code
+- [ ] Verify final CI and optional MapLibre installation/rendering
+- [ ] Real aligned raster overlays and validated spatial exposure analysis
