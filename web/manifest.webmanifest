@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "ClimateHealth Intelligence",
+  "short_name": "CHI",
+  "description": "Global environmental research workspace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#edf3ef",
+  "theme_color": "#102c28",
+  "icons": [
+    {
+      "src": "/icons/chi.svg",
+      "sizes": "192x192 512x512 any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
