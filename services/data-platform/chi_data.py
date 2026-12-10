@@ -115,6 +115,13 @@ def latest(key,mode):
             cur.execute("""SELECT DISTINCT ON (source) source,model_time,retrieved_at,payload
                 FROM chi.observations WHERE location_id=%s AND mode=%s ORDER BY source,model_time DESC""",(key,mode))
             return [{"source":s,"model_time":mt.isoformat(),"retrieved_at":rt.isoformat(),"payload":v} for s,mt,rt,v in cur.fetchall()]
+def list_locations(mode):
+    with connect() as conn:
+        with conn.cursor() as cur:
+            cur.execute("""SELECT l.id,l.label FROM chi.locations l
+                WHERE EXISTS (SELECT 1 FROM chi.observations o WHERE o.location_id=l.id AND o.mode=%s)
+                ORDER BY l.id LIMIT 100""",(mode,))
+            return [{"id":key,"label":label} for key,label in cur.fetchall()]
 class Handler(BaseHTTPRequestHandler):
     def send_json(self,status,value):
         raw=json.dumps(value,ensure_ascii=False,allow_nan=False).encode()
@@ -136,6 +143,12 @@ class Handler(BaseHTTPRequestHandler):
                 with connect() as conn:
                     conn.execute("SELECT 1 FROM chi.observations LIMIT 1")
                 return self.send_json(200,{"status":"ready"})
+            if u.path=="/v1/locations":
+                q=parse_qs(u.query,max_num_fields=4)
+                mode=q.get("mode",["modeled"])[0]
+                if mode not in ("modeled","synthetic"):
+                    return self.send_json(400,{"error":"invalid query"})
+                return self.send_json(200,{"mode":mode,"locations":list_locations(mode)})
             if u.path!="/v1/observations/latest":
                 return self.send_json(404,{"error":"not found"})
             q=parse_qs(u.query,max_num_fields=4)
