@@ -13,3 +13,5 @@ body{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,san
 @keyframes reveal{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}@keyframes orbit-breathe{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 @media(max-width:620px){header .nav{order:3;width:100%;gap:16px}.hero{min-height:220px}.hero h1{font-size:2.45rem}.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.metric{padding:13px}.metric strong{font-size:1.28rem}.controls{gap:6px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#pop-results{padding:0;list-style:none}#pop-results li{margin-block:6px}#pop-year{width:110px}#scene-rows td:first-child{max-width:26rem;white-space:normal;overflow-wrap:anywhere}#pop-values:empty{display:none}
