@@ -8,6 +8,23 @@ createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://archive-api.open-meteo.com; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
   if (route==='/health/live' && req.method==='GET') {res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({status:'ok'}));}
+  if (route==='/api/v1/locations' || route==='/api/v1/observations/latest') {
+    const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
+    if(req.method!=='GET')return reply(405,{error:'method not allowed'});
+    if(process.env.DATA_PLATFORM_ENABLED!=='yes')return reply(503,{error:'data platform disabled'});
+    if((req.url?.length??0)>1024)return reply(400,{error:'invalid query'});
+    try {
+      const incoming=new URL(req.url,'http://localhost');
+      const mode=incoming.searchParams.get('mode')??'modeled';
+      const key=incoming.searchParams.get('location')??'';
+      if(!['modeled','synthetic'].includes(mode)||(route.endsWith('/latest')&&!/^[a-zA-Z0-9_-]{1,64}$/.test(key)))return reply(400,{error:'invalid query'});
+      const upstream=new URL(route.slice(4),'http://data-api:8090');upstream.searchParams.set('mode',mode);
+      if(route.endsWith('/latest'))upstream.searchParams.set('location',key);
+      const response=await fetch(upstream,{signal:AbortSignal.timeout(6000),redirect:'error'});
+      if(![200,400,404,503].includes(response.status))return reply(503,{error:'data unavailable'});
+      return reply(response.status,await response.json());
+    } catch {return reply(503,{error:'data unavailable'});}
+  }
   if (!file || !['GET','HEAD'].includes(req.method)) {res.writeHead(404);return res.end();}
   try {const data=await readFile(new URL('./web/'+file[0],import.meta.url));res.writeHead(200,{'Content-Type':file[1]});res.end(req.method==='HEAD'?undefined:data);}
   catch {res.writeHead(500);res.end('Server error');}
