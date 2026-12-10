@@ -2,6 +2,7 @@
 -- Never grant chi_institution_runtime to a browser-facing or untrusted SQL client.
 BEGIN;
 CREATE ROLE chi_institution_runtime NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
+CREATE ROLE chi_institution_audit_writer NOLOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE NOREPLICATION NOBYPASSRLS;
 CREATE SCHEMA chi_institution;
 REVOKE ALL ON SCHEMA chi_institution FROM PUBLIC;
 CREATE TABLE chi_institution.organizations (
@@ -28,8 +29,7 @@ CREATE TABLE chi_institution.drafts (
  evidence_version text NOT NULL CHECK(length(evidence_version) BETWEEN 1 AND 50),
  status text NOT NULL DEFAULT 'human-review-required' CHECK(status='human-review-required'),
  created_at timestamptz NOT NULL DEFAULT now(),
- PRIMARY KEY(organization_id,id),
- FOREIGN KEY(organization_id,created_by) REFERENCES chi_institution.memberships(organization_id,actor_id)
+ PRIMARY KEY(organization_id,id)
 );
 CREATE TABLE chi_institution.audit_events (
  organization_id uuid NOT NULL,
@@ -68,8 +68,11 @@ ALTER TABLE chi_institution.audit_events ENABLE ROW LEVEL SECURITY;
 ALTER TABLE chi_institution.audit_events FORCE ROW LEVEL SECURITY;
 CREATE POLICY admin_audit_read ON chi_institution.audit_events FOR SELECT TO chi_institution_runtime
  USING (EXISTS(SELECT 1 FROM chi_institution.memberships m WHERE m.organization_id=audit_events.organization_id AND m.role='admin'));
--- Trigger inserts audit event atomically. Function owned by migration administrator,
--- with fixed search_path, no dynamic SQL, no callable public privileges.
+-- Dedicated non-login audit writer; no read or direct runtime write privileges.
+GRANT USAGE ON SCHEMA chi_institution TO chi_institution_audit_writer;
+GRANT INSERT ON chi_institution.audit_events TO chi_institution_audit_writer;
+CREATE POLICY audit_trigger_insert ON chi_institution.audit_events FOR INSERT TO chi_institution_audit_writer WITH CHECK (event='draft-created');
+-- Trigger inserts audit event atomically with fixed search_path and no dynamic SQL.
 CREATE FUNCTION chi_institution.record_draft_creation() RETURNS trigger
  LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog AS $$
  BEGIN
@@ -79,6 +82,7 @@ CREATE FUNCTION chi_institution.record_draft_creation() RETURNS trigger
  END;
 $$;
 REVOKE ALL ON FUNCTION chi_institution.record_draft_creation() FROM PUBLIC;
+ALTER FUNCTION chi_institution.record_draft_creation() OWNER TO chi_institution_audit_writer;
 CREATE TRIGGER draft_creation_audit AFTER INSERT ON chi_institution.drafts
  FOR EACH ROW EXECUTE FUNCTION chi_institution.record_draft_creation();
 GRANT USAGE ON SCHEMA chi_institution TO chi_institution_runtime;
