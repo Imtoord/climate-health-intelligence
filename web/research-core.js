@@ -1,0 +1,63 @@
+/** Local research report validation. Treat all imported metadata as unverified. */
+export const MAX_FILE_BYTES=4*1024*1024;
+const finite=Number.isFinite;
+const text=(v,n=300)=>typeof v==='string'&&v.trim().length>0&&v.length<=n;
+const mode=v=>v==='synthetic'||v==='research-input';
+const object=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const integer=(v,min,max)=>Number.isSafeInteger(v)&&v>=min&&v<=max;
+function requireThat(ok){if(!ok)throw new Error('Invalid research report');}
+export function parseResearch(raw){
+ requireThat(typeof raw==='string'&&raw.length<=MAX_FILE_BYTES);
+ const d=JSON.parse(raw);requireThat(object(d));
+ if(d.schema==='chi.thermal-research.v1'){
+  requireThat(mode(d.mode)&&text(d.source)&&d.units==='C'&&text(d.method_version));
+  requireThat([d.utci,d.wbgt].every(v=>v===null||finite(v)&&v>=-100&&v<=100));
+  return {kind:'thermal',mode:d.mode,source:d.source,method:d.method_version,utci:d.utci,wbgt:d.wbgt};
+ }
+ const m=d.chi;
+ requireThat(d.type==='FeatureCollection'&&object(m)&&m.schema==='chi.ndvi-layer.v1'&&mode(m.mode)&&object(m.provenance)&&m.provenance.mode===m.mode&&text(m.source_crs)&&Array.isArray(m.source_transform)&&m.source_transform.length===6&&m.source_transform.every(finite));
+ const [a,b,c,e,f,g]=m.source_transform;
+ requireThat(finite(a*f-b*e)&&a*f-b*e!==0&&integer(m.grid_width,1,2500)&&integer(m.grid_height,1,2500)&&m.grid_width*m.grid_height<=2500&&m.total_cells===m.grid_width*m.grid_height);
+ requireThat(Array.isArray(d.features)&&d.features.length<=m.total_cells&&m.valid_cells===d.features.length);
+ const src=m.provenance.sources;
+ requireThat(object(src)&&Object.keys(src).length>=2&&Object.keys(src).length<=12);
+ const sources=Object.entries(src).map(([key,v])=>{
+  requireThat(text(key,80)&&object(v)&&['dataset','version','license','period','units'].every(k=>text(v[k])));
+  return {key,dataset:v.dataset,version:v.version,license:v.license,period:v.period,units:v.units};
+ });
+ const seen=new Set();
+ const cells=d.features.map(feature=>{
+  const p=feature?.properties,g=feature?.geometry;
+  requireThat(feature?.type==='Feature'&&object(p)&&integer(p.row,0,m.grid_height-1)&&integer(p.col,0,m.grid_width-1)&&finite(p.ndvi)&&p.ndvi>=-1&&p.ndvi<=1);
+  const id=p.row+':'+p.col;requireThat(!seen.has(id));seen.add(id);
+  requireThat(g?.type==='Polygon'&&Array.isArray(g.coordinates)&&g.coordinates.length===1);
+  const ring=g.coordinates[0];
+  requireThat(Array.isArray(ring)&&ring.length===5&&ring.every(v=>Array.isArray(v)&&v.length===2&&v.every(finite)&&Math.abs(v[0])<=180&&Math.abs(v[1])<=90));
+  requireThat(ring[0][0]===ring[4][0]&&ring[0][1]===ring[4][1]&&ring.slice(1).every((v,i)=>Math.abs(v[0]-ring[i][0])<=180));
+  const area=ring.slice(1).reduce((sum,v,i)=>sum+ring[i][0]*v[1]-v[0]*ring[i][1],0);
+  requireThat(finite(area)&&area!==0);
+  return {row:p.row,col:p.col,ndvi:p.ndvi,...(m.mode==='research-input'?{ring}: {})};
+ });
+ return {kind:'ndvi',mode:m.mode,sourceCRS:m.source_crs,gridWidth:m.grid_width,gridHeight:m.grid_height,totalCells:m.total_cells,validCells:cells.length,sources,cells};
+}
+export function ndviStats(d){
+ const v=d.cells.map(c=>c.ndvi);
+ return {mean:v.length?v.reduce((a,b)=>a+b,0)/v.length:null,min:v.length?Math.min(...v):null,max:v.length?Math.max(...v):null,coverage:d.validCells/d.totalCells};
+}
+export function ndviColor(v){
+ if(v<-.2)return '#805834';
+ if(v<.2)return '#dfc98b';
+ if(v<.5)return '#89af66';
+ return '#176345';
+}
+export function researchPreview(d){
+ if(d.kind!=='ndvi')return null;
+ if(d.mode==='synthetic')return {viewBox:[0,0,d.gridWidth,d.gridHeight],cells:d.cells.map(c=>({...c,points:[[c.col,c.row],[c.col+1,c.row],[c.col+1,c.row+1],[c.col,c.row+1]]}))};
+ if(!d.cells.length)return null;
+ const points=d.cells.flatMap(c=>c.ring),xs=points.map(p=>p[0]),ys=points.map(p=>p[1]);
+ const minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+ const cos=Math.max(.01,Math.cos((minY+maxY)/2*Math.PI/180));
+ const width=(maxX-minX)*cos,height=maxY-minY;
+ if(!(width>0&&height>0)||maxX-minX>180)return null;
+ return {viewBox:[0,0,width,height],cells:d.cells.map(c=>({...c,points:c.ring.map(([x,y])=>[(x-minX)*cos,maxY-y])}))};
+}
