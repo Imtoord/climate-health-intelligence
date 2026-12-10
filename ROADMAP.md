@@ -127,3 +127,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Bilingual synthetic read-only institutional dashboard with role illustrations and filters
 - [x] Node and browser tests added
 - [ ] Confirm latest CI; validate institutional API and actual OIDC before real dashboard integration
+
+## V0.23 workspace navigation and optional offline shell
+- [x] V0.22 final CI passed (48570616951)
+- [x] Bilingual responsive navigation and opt-in public-static-only offline cache
+- [x] Manifest/icon and offline browser/Node tests added
+- [ ] Verify latest CI, device installation and full accessibility review
+- [ ] V0.21 API test, live login and actual institutional dashboard integration remain open
