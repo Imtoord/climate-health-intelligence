@@ -67,6 +67,8 @@ jobs:
       - run: python -m unittest discover -s test -p 'test_local_rag.py'
       - run: python -m unittest discover -s test -p 'test_hybrid_retrieval.py'
       - run: python -m research.retrieval_benchmark
+      - run: python -m unittest discover -s test -p 'test_retrieval_challenge.py'
+      - run: python -m research.retrieval_challenge
 
   gis:
     runs-on: ubuntu-latest
