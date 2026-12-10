@@ -178,6 +178,29 @@ try:
         page.locator("#brief-build").click()
         expect(page.locator("#brief-status")).to_contain_text("No supporting reference matched")
         expect(page.locator("#brief-export")).to_be_disabled()
+        def gis_source(units,scene=False):
+            return dict(dataset="fixture",version="1",license="synthetic",period="2026-01-01",units=units,**({"scene_id":"fixture-scene"} if scene else {}))
+        lst=dict(schema="chi.landsat-lst.v1",mode="synthetic",units="degC",total_cells=6,valid_cells=1,valid_fraction=1/6,mean_c=29.5,mean_reported_uncertainty_k=1,max_uncertainty_k=3,provenance=dict(mode="synthetic",product="Landsat 8/9 Collection 2 Level 2",processing_level="L2SP",sources=dict(st_b10=gis_source("raw DN",True),qa_pixel=gis_source("bitmask",True),st_qa=gis_source("raw DN",True))))
+        page.locator("#research-file").set_input_files({"name":"lst.json","mimeType":"application/json","buffer":json.dumps(lst).encode()})
+        expect(page.locator("#research-meta")).to_contain_text("not air temperature")
+        expect(page.locator("#research-values")).to_contain_text("1/6")
+        expect(page.locator("#research-svg")).to_be_hidden()
+        page.locator("#language").click()
+        expect(page.locator("#research-meta")).to_contain_text("حرارة سطح الأرض")
+        page.locator("#language").click()
+        pop=dict(schema="chi.population-aggregation.v1",mode="synthetic",factor=2,input_cells=8,missing_input_cells=1,output_cells=2,complete_output_cells=1,known_input_population=30,output_population=22,known_population_in_incomplete_blocks=8,provenance=dict(mode="synthetic",sources=dict(population=gis_source("people per cell"))))
+        page.locator("#research-file").set_input_files({"name":"population.json","mimeType":"application/json","buffer":json.dumps(pop).encode()})
+        expect(page.locator("#research-meta")).to_contain_text("Missing cells are not zero")
+        expect(page.locator("#research-values")).to_contain_text("1/2")
+        with page.expect_download() as dl:
+            page.locator("#research-export").click()
+        with open(dl.value.path(),encoding="utf-8") as fp:
+            preview=json.load(fp)
+            assert preview["data"]["kind"]=="population-aggregation" and preview["data"]["excludedKnownPopulation"]==8
+        pop["output_population"]=31
+        page.locator("#research-file").set_input_files({"name":"bad-pop.json","mimeType":"application/json","buffer":json.dumps(pop).encode()})
+        expect(page.locator("#research-export")).to_be_disabled()
+        expect(page.locator("#research-status")).to_contain_text("Invalid or unsupported")
         backtest=json.loads("{\"schema\":\"chi.backtest-result.v1\",\"mode\":\"synthetic\",\"variable\":\"temperature_2m\",\"units\":\"C\",\"site\":{\"id\":\"fixture\",\"spatial_support\":\"synthetic point\"},\"reference\":{\"type\":\"synthetic\",\"source\":\"fixture\",\"version\":\"1\"},\"models\":[{\"id\":\"A\",\"source\":\"fixture\",\"version\":\"1\"}],\"lead_hours\":24,\"start\":\"2026-01-02T00:00:00Z\",\"end\":\"2026-01-03T00:00:00Z\",\"as_of\":\"2026-01-04T00:00:00Z\",\"reference_count\":2,\"common_count\":1,\"baseline_count\":0,\"persistence\":{\"pairs\":0,\"missing_pairs\":0,\"mae\":null,\"rmse\":null,\"bias\":null},\"results\":[{\"model\":\"A\",\"coverage\":0.5,\"individual\":{\"pairs\":1,\"missing_pairs\":1,\"mae\":1,\"rmse\":1,\"bias\":-1},\"common\":{\"pairs\":1,\"missing_pairs\":0,\"mae\":1,\"rmse\":1,\"bias\":-1},\"baseline_matched\":{\"pairs\":0,\"missing_pairs\":0,\"mae\":null,\"rmse\":null,\"bias\":null}}]}")
         page.locator("#research-file").set_input_files({"name":"backtest.json","mimeType":"application/json","buffer":json.dumps(backtest).encode()})
         expect(page.locator("#research-meta")).to_contain_text("All-model matched cohort")
@@ -351,7 +374,7 @@ try:
         offline_page.locator("#pwa-enable").click()
         expect(offline_page.locator("#pwa-status")).to_contain_text("Offline workspace ready",timeout=25000)
         offline_page.wait_for_function("!!navigator.serviceWorker.controller")
-        keys=offline_page.evaluate("caches.open('chi-public-shell-v24-5').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
+        keys=offline_page.evaluate("caches.open('chi-public-shell-v25-1').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
         assert "/" in keys and "/data/evidence.json" in keys
         assert all(not k.startswith(("/api/","/institution/")) for k in keys)
         offline_context.set_offline(True)
