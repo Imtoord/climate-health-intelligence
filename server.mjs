@@ -1,5 +1,7 @@
 import {createServer} from 'node:http';
 import {readFile} from 'node:fs/promises';
+import {sourceRequest,fetchSource} from './geo-sources.mjs';
+let geoInFlight=0;
 const files = new Map([['/',['index.html','text/html; charset=utf-8']],['/app.js',['app.js','text/javascript; charset=utf-8']],['/core.js',['core.js','text/javascript; charset=utf-8']],['/styles.css',['styles.css','text/css; charset=utf-8']],['/charts.js',['charts.js','text/javascript; charset=utf-8']],['/vendor/uPlot.iife.min.js',['vendor/uPlot.iife.min.js','text/javascript; charset=utf-8']],['/vendor/uPlot.min.css',['vendor/uPlot.min.css','text/css; charset=utf-8']],['/vendor/uPlot.LICENSE.txt',['vendor/uPlot.LICENSE.txt','text/plain; charset=utf-8']]]);
 createServer(async (req,res)=>{
   const route=req.url?.split('?')[0];
@@ -8,6 +10,16 @@ createServer(async (req,res)=>{
   res.setHeader('Referrer-Policy','no-referrer');
   res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' https://geocoding-api.open-meteo.com https://api.open-meteo.com https://air-quality-api.open-meteo.com https://archive-api.open-meteo.com https://power.larc.nasa.gov; frame-src https://www.openstreetmap.org; object-src 'none'; base-uri 'none'; frame-ancestors 'none'");
   if (route==='/health/live' && req.method==='GET') {res.writeHead(200,{'Content-Type':'application/json','Cache-Control':'no-store'});return res.end(JSON.stringify({status:'ok'}));}
+  if (['/api/v1/geo/scenes','/api/v1/geo/population','/api/v1/geo/country-search'].includes(route)) {
+    const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
+    if(req.method!=='GET')return reply(405,{error:'method not allowed'});
+    if((req.url?.length??0)>1024)return reply(400,{error:'invalid query'});
+    let request;
+    try{request=sourceRequest(route,new URL(req.url,'http://localhost').searchParams);}catch{return reply(400,{error:'invalid query'});}
+    if(geoInFlight>=2)return reply(429,{error:'catalogue busy'});
+    geoInFlight++;
+    try{return reply(200,await fetchSource(request));}catch{return reply(503,{error:'catalogue unavailable'});}finally{geoInFlight--;}
+  }
   if (route==='/api/v1/locations' || route==='/api/v1/observations/latest') {
     const reply=(status,value)=>{res.writeHead(status,{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store'});res.end(JSON.stringify(value));};
     if(req.method!=='GET')return reply(405,{error:'method not allowed'});
