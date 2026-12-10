@@ -188,6 +188,23 @@ try:
         page.locator("#language").click()
         expect(page.locator("#research-meta")).to_contain_text("حرارة سطح الأرض")
         page.locator("#language").click()
+        col=dict(schema="chi.grid-colocation.v1",mode="synthetic",units="degC",reference_year=2026,scene_date="2026-01-01",total_cells=4,known_population_cells=3,valid_surface_cells=3,common_cells=2,known_population=60,covered_population=40,uncovered_known_population=20,known_population_coverage=2/3,common_cell_mean_c=31,population_weighted_surface_mean_c=33,provenance=dict(mode="synthetic",sources=dict(population=dict(gis_source("people per cell"),period="2026",reference_year=2026),surface_temperature=gis_source("degC",True))),upstream_surface_provenance=lst["provenance"])
+        page.locator("#research-file").set_input_files({"name":"colocation.json","mimeType":"application/json","buffer":json.dumps(col).encode()})
+        expect(page.locator("#research-meta")).to_contain_text("Descriptive spatial overlap only")
+        expect(page.locator("#research-values")).to_contain_text("66.667%")
+        expect(page.locator("#research-svg")).to_be_hidden()
+        page.locator("#language").click()
+        expect(page.locator("#research-meta")).to_contain_text("التطابق المكاني للسكان وحرارة السطح")
+        page.locator("#language").click()
+        with page.expect_download() as dl:
+            page.locator("#research-export").click()
+        with open(dl.value.path(),encoding="utf-8") as fp:
+            preview=json.load(fp)
+            assert preview["data"]["kind"]=="grid-colocation" and preview["data"]["coveredPopulation"]==40
+        col["known_population_coverage"]=1
+        page.locator("#research-file").set_input_files({"name":"bad-colocation.json","mimeType":"application/json","buffer":json.dumps(col).encode()})
+        expect(page.locator("#research-status")).to_contain_text("Invalid or unsupported")
+        expect(page.locator("#research-export")).to_be_disabled()
         pop=dict(schema="chi.population-aggregation.v1",mode="synthetic",factor=2,input_cells=8,missing_input_cells=1,output_cells=2,complete_output_cells=1,known_input_population=30,output_population=22,known_population_in_incomplete_blocks=8,provenance=dict(mode="synthetic",sources=dict(population=gis_source("people per cell"))))
         page.locator("#research-file").set_input_files({"name":"population.json","mimeType":"application/json","buffer":json.dumps(pop).encode()})
         expect(page.locator("#research-meta")).to_contain_text("Missing cells are not zero")
@@ -374,7 +391,7 @@ try:
         offline_page.locator("#pwa-enable").click()
         expect(offline_page.locator("#pwa-status")).to_contain_text("Offline workspace ready",timeout=25000)
         offline_page.wait_for_function("!!navigator.serviceWorker.controller")
-        keys=offline_page.evaluate("caches.open('chi-public-shell-v25-1').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
+        keys=offline_page.evaluate("caches.open('chi-public-shell-v25-3').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
         assert "/" in keys and "/data/evidence.json" in keys
         assert all(not k.startswith(("/api/","/institution/")) for k in keys)
         offline_context.set_offline(True)
