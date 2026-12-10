@@ -1,4 +1,4 @@
-export const OFFLINE_CACHE='chi-public-shell-v25-1';
+export const OFFLINE_CACHE='chi-public-shell-v25-3';
 export const OFFLINE_PREFIX='chi-public-shell-';
 export const PUBLIC_ASSETS=Object.freeze([
  '/', '/app.js','/core.js','/styles.css','/charts.js','/map-core.js','/global-map.js',
