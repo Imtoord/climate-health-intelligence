@@ -134,3 +134,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Manifest/icon and offline browser/Node tests added
 - [ ] Verify latest CI, device installation and full accessibility review
 - [ ] V0.21 API test, live login and actual institutional dashboard integration remain open
+
+## V0.24 local RAG experiment
+- [x] V0.23 all seven CI jobs passed (48572582396)
+- [x] Local BM25 bilingual retrieval and optional constrained source selection
+- [x] Validation and mocked-model tests added to scientific CI
+- [ ] Verify new CI, real local inference, multilingual benchmark and independent scientific review
+- [ ] Semantic retrieval, larger corpus, free-form research generation and UI integration remain open
