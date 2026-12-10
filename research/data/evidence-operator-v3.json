@@ -1,0 +1,523 @@
+{
+  "schema": "chi.evidence.v1",
+  "version": "2026-12-10.3-operator",
+  "entries": [
+    {
+      "id": "who-heat",
+      "publisher": "WHO",
+      "topic": "heat",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-heat-and-health",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Heat and health",
+        "ar": "الحرارة والصحة"
+      },
+      "summary": {
+        "en": "Extreme heat is a public-health concern. Exposure, susceptibility and local conditions matter when planning heat preparedness.",
+        "ar": "الحرارة الشديدة قضية صحة عامة. يعتمد التخطيط للاستعداد لها على التعرض وقابلية التأثر والظروف المحلية."
+      },
+      "limitations": {
+        "en": "General public-health background, not a personal diagnosis or local warning.",
+        "ar": "خلفية للصحة العامة وليست تشخيصًا شخصيًا أو تحذيرًا محليًا."
+      },
+      "keywords": [
+        "heat",
+        "heatwave",
+        "health",
+        "حرارة",
+        "موجة حر",
+        "صحة"
+      ]
+    },
+    {
+      "id": "who-hhap",
+      "publisher": "WHO Europe",
+      "topic": "planning",
+      "url": "https://www.who.int/europe/publications/i/item/9789289062930",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Heat–health action plans (2026, second edition)",
+        "ar": "خطط التعامل مع الحرارة والصحة (2026، الإصدار الثاني)"
+      },
+      "summary": {
+        "en": "The guidance supports planning and coordination of responses to heat at national, regional and local levels.",
+        "ar": "تدعم الإرشادات التخطيط وتنسيق الاستجابة للحرارة على المستويات الوطنية والإقليمية والمحلية."
+      },
+      "limitations": {
+        "en": "European regional guidance; adapt with local authorities and expert review.",
+        "ar": "إرشادات إقليمية أوروبية؛ تحتاج تكييفًا محليًا ومراجعة الخبراء."
+      },
+      "keywords": [
+        "heat",
+        "planning",
+        "governance",
+        "preparedness",
+        "حرارة",
+        "تخطيط",
+        "استعداد",
+        "مؤسسات"
+      ]
+    },
+    {
+      "id": "who-air",
+      "publisher": "WHO",
+      "topic": "air",
+      "url": "https://www.who.int/en/news-room/fact-sheets/detail/ambient-%28outdoor%29-air-quality-and-health",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Outdoor air pollution and health",
+        "ar": "تلوث الهواء الخارجي والصحة"
+      },
+      "summary": {
+        "en": "Outdoor air pollution is associated with respiratory and cardiovascular health impacts. Particulate matter is a major public-health concern.",
+        "ar": "يرتبط تلوث الهواء الخارجي بآثار على صحة الجهاز التنفسي والقلب والأوعية. وتمثل الجسيمات العالقة مصدر قلق للصحة العامة."
+      },
+      "limitations": {
+        "en": "Population-level evidence does not establish individual outcomes from a modeled AQI.",
+        "ar": "أدلة على مستوى السكان لا تحدد نتائج فردية من مؤشر جودة هواء نموذجي."
+      },
+      "keywords": [
+        "air",
+        "air quality",
+        "aqi",
+        "pm2.5",
+        "pollution",
+        "هواء",
+        "جودة الهواء",
+        "تلوث",
+        "جسيمات"
+      ]
+    },
+    {
+      "id": "nws-index",
+      "publisher": "NOAA / NWS",
+      "topic": "heat",
+      "url": "https://www.weather.gov/safety/heat-index",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Heat forecast tools",
+        "ar": "أدوات توقع الحرارة"
+      },
+      "summary": {
+        "en": "Heat index combines air temperature and humidity for shaded, light-wind conditions. Direct sun and other conditions can change experienced heat.",
+        "ar": "يجمع مؤشر الحرارة درجة حرارة الهواء والرطوبة في ظروف الظل والرياح الخفيفة. وقد يختلف الإحساس بالحرارة تحت الشمس أو في ظروف أخرى."
+      },
+      "limitations": {
+        "en": "Not equivalent to UTCI, WBGT or personal heat risk.",
+        "ar": "ليس بديلًا عن UTCI أو WBGT أو تقدير الخطر الفردي."
+      },
+      "keywords": [
+        "heat index",
+        "humidity",
+        "heat",
+        "wbgt",
+        "utci",
+        "مؤشر الحرارة",
+        "رطوبة",
+        "حرارة"
+      ]
+    },
+    {
+      "id": "wmo-warning",
+      "publisher": "WMO",
+      "topic": "planning",
+      "url": "https://wmo.int/activities/early-warnings-all/wmo-and-early-warnings-all-initiative",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Early Warnings for All",
+        "ar": "الإنذار المبكر للجميع"
+      },
+      "summary": {
+        "en": "The initiative links risk knowledge, monitoring and forecasting, communication, and preparedness and response.",
+        "ar": "تربط المبادرة بين معرفة المخاطر والرصد والتوقع والتواصل والاستعداد والاستجابة."
+      },
+      "limitations": {
+        "en": "CHI is not an official alert provider or a partner of the initiative.",
+        "ar": "CHI ليس جهة رسمية لإصدار التحذيرات ولا شريكًا للمبادرة."
+      },
+      "keywords": [
+        "warning",
+        "alerts",
+        "preparedness",
+        "risk",
+        "انذار",
+        "إنذار",
+        "تحذير",
+        "استعداد",
+        "مخاطر"
+      ]
+    },
+    {
+      "id": "usgs-qa",
+      "publisher": "USGS",
+      "topic": "satellite",
+      "url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-quality-assessment-bands",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Landsat Collection 2 quality assessment",
+        "ar": "تقييم جودة بيانات Landsat Collection 2"
+      },
+      "summary": {
+        "en": "Quality assessment bands carry flags useful for screening satellite pixels before deriving indices.",
+        "ar": "تحتوي نطاقات تقييم الجودة على علامات تساعد في استبعاد خلايا الأقمار الصناعية غير الصالحة قبل اشتقاق المؤشرات."
+      },
+      "limitations": {
+        "en": "Use the product-specific QA definitions; a mask alone is not independent validation.",
+        "ar": "استخدم تعريفات الجودة الخاصة بالمنتج؛ القناع وحده ليس تحققًا مستقلًا."
+      },
+      "keywords": [
+        "landsat",
+        "ndvi",
+        "cloud",
+        "satellite",
+        "qa",
+        "اقمار صناعية",
+        "أقمار صناعية",
+        "سحب",
+        "غطاء نباتي"
+      ]
+    },
+    {
+      "id": "usgs-sr",
+      "publisher": "USGS",
+      "topic": "satellite",
+      "url": "https://www.usgs.gov/faqs/how-do-i-use-a-scale-factor-landsat-level-2-science-products",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Landsat surface reflectance scaling",
+        "ar": "تحويل قيم انعكاس سطح الأرض من Landsat"
+      },
+      "summary": {
+        "en": "Collection 2 Level-2 surface reflectance requires the documented gain and offset before interpretation of raw digital numbers.",
+        "ar": "يتطلب تفسير القيم الرقمية الخام لانعكاس السطح في Collection 2 Level-2 تطبيق معامل التحويل والإزاحة الموثقين."
+      },
+      "limitations": {
+        "en": "Do not apply reflectance scaling to surface-temperature products.",
+        "ar": "لا تطبق معاملات انعكاس السطح على منتجات حرارة السطح."
+      },
+      "keywords": [
+        "landsat",
+        "ndvi",
+        "reflectance",
+        "scale",
+        "satellite",
+        "انعكاس",
+        "اقمار",
+        "معامل تحويل"
+      ]
+    },
+    {
+      "id": "worldpop-grid",
+      "publisher": "WorldPop",
+      "topic": "population",
+      "url": "https://hub.worldpop.org/project/categories?id=3",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "WorldPop population count datasets",
+        "ar": "بيانات تقديرات السكان من WorldPop"
+      },
+      "summary": {
+        "en": "Gridded population products estimate the distribution of people using demographic and spatial inputs; products differ in resolution and methodology.",
+        "ar": "تقدر المنتجات الشبكية توزيع السكان باستخدام مدخلات ديموغرافية ومكانية، وتختلف المنتجات في الدقة والمنهجية."
+      },
+      "limitations": {
+        "en": "Modeled population counts are not live person locations or directly measured exposure.",
+        "ar": "تقديرات السكان ليست مواقع أشخاص لحظية أو قياسات تعرض مباشرة."
+      },
+      "keywords": [
+        "population",
+        "exposure",
+        "worldpop",
+        "grid",
+        "سكان",
+        "كثافة",
+        "تعرض",
+        "شبكة"
+      ]
+    },
+    {
+      "id": "nasa-power",
+      "publisher": "NASA POWER",
+      "topic": "data",
+      "url": "https://power.larc.nasa.gov/docs/services/api/temporal/daily/",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Daily API and meteorological data",
+        "ar": "واجهة البيانات المناخية اليومية من ناسا"
+      },
+      "summary": {
+        "en": "The daily service provides time series of solar and meteorological parameters for point and regional workflows.",
+        "ar": "توفر الخدمة اليومية سلاسل زمنية لمتغيرات شمسية وجوية للاستخدام عند نقاط ومناطق محددة."
+      },
+      "limitations": {
+        "en": "Check units, source model, time standard and spatial support; not local station observations.",
+        "ar": "تحقق من الوحدات والنموذج والتوقيت والدقة المكانية؛ ليست قياسات محطة محلية."
+      },
+      "keywords": [
+        "nasa",
+        "power",
+        "meteorology",
+        "historical",
+        "مناخ",
+        "ناسا",
+        "تاريخية",
+        "طقس"
+      ]
+    },
+    {
+      "id": "openmeteo-runs",
+      "publisher": "Open-Meteo",
+      "topic": "forecast",
+      "url": "https://open-meteo.com/en/docs/single-runs-api",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Archived individual forecast runs",
+        "ar": "أرشيف تشغيلات نماذج التوقع"
+      },
+      "summary": {
+        "en": "The Single Runs API allows retrieval of archived model output by initialization time, useful for forecast verification.",
+        "ar": "تتيح الواجهة استرجاع مخرجات تشغيلات النماذج المؤرشفة حسب وقت التهيئة، وهو مفيد لتقييم التوقعات."
+      },
+      "limitations": {
+        "en": "Initialization is not publication time. Confirm actual availability and service terms before backtesting.",
+        "ar": "وقت التهيئة ليس وقت النشر. تحقق من التوافر الفعلي وشروط الخدمة قبل التقييم."
+      },
+      "keywords": [
+        "forecast",
+        "backtesting",
+        "model",
+        "calibration",
+        "توقع",
+        "نماذج",
+        "تقييم",
+        "معايرة"
+      ]
+    },
+    {
+      "id": "openmeteo-ensemble",
+      "publisher": "Open-Meteo",
+      "topic": "forecast",
+      "url": "https://open-meteo.com/en/docs/ensemble-api",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Ensemble forecasts",
+        "ar": "التوقعات التجميعية"
+      },
+      "summary": {
+        "en": "Ensemble products provide individual member forecasts for supported models, enabling analysis of forecast variation.",
+        "ar": "توفر المنتجات التجميعية توقعات الأعضاء الفردية للنماذج المدعومة، مما يتيح تحليل تباين التوقعات."
+      },
+      "limitations": {
+        "en": "Spread is not automatically a calibrated probability or confidence estimate.",
+        "ar": "التشتت ليس تلقائيًا احتمالًا معايرًا أو تقدير ثقة."
+      },
+      "keywords": [
+        "ensemble",
+        "forecast",
+        "uncertainty",
+        "model",
+        "توقع",
+        "عدم اليقين",
+        "نماذج",
+        "ثقة"
+      ]
+    },
+    {
+      "id": "who-climate-health",
+      "publisher": "WHO",
+      "topic": "planning",
+      "url": "https://www.who.int/news-room/fact-sheets/detail/climate-change-and-health",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Climate change and health",
+        "ar": "تغير المناخ والصحة"
+      },
+      "summary": {
+        "en": "Climate change affects health through extreme weather and changes in food, water and other health determinants. Health-sector adaptation requires assessing vulnerability and preparedness.",
+        "ar": "يؤثر تغير المناخ في الصحة عبر الظواهر الجوية المتطرفة وتغيرات الغذاء والمياه وغيرها من محددات الصحة. ويتطلب تكيف القطاع الصحي تقييم قابلية التأثر والاستعداد."
+      },
+      "limitations": {
+        "en": "Global background evidence does not quantify local or individual risk.",
+        "ar": "الأدلة العامة العالمية لا تحدد الخطر المحلي أو الفردي."
+      },
+      "keywords": [
+        "climate change",
+        "adaptation",
+        "vulnerability",
+        "تغير المناخ",
+        "تكيف",
+        "استعداد"
+      ]
+    },
+    {
+      "id": "usgs-lst",
+      "publisher": "USGS",
+      "topic": "satellite",
+      "url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Landsat Collection 2 surface temperature",
+        "ar": "حرارة سطح الأرض من Landsat Collection 2"
+      },
+      "summary": {
+        "en": "Landsat surface temperature products use thermal infrared observations and supporting emissivity and atmospheric data to estimate land surface temperature.",
+        "ar": "تستخدم منتجات حرارة السطح من Landsat رصد الأشعة تحت الحمراء الحرارية وبيانات الانبعاثية والغلاف الجوي المساندة لتقدير حرارة سطح الأرض."
+      },
+      "limitations": {
+        "en": "Land surface temperature is not near-surface air temperature or a personal heat-risk estimate.",
+        "ar": "حرارة سطح الأرض ليست درجة حرارة الهواء قرب السطح ولا تقديرًا لخطر الحرارة الفردي."
+      },
+      "keywords": [
+        "landsat",
+        "surface temperature",
+        "lst",
+        "thermal infrared",
+        "حرارة السطح",
+        "حرارية"
+      ]
+    },
+    {
+      "id": "who-climate-guidance",
+      "publisher": "WHO",
+      "topic": "planning",
+      "url": "https://www.who.int/tools/compendium-on-health-and-environment/climate-change",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Climate change and health guidance compendium",
+        "ar": "دليل إرشادات تغير المناخ والصحة"
+      },
+      "summary": {
+        "en": "The compendium brings together guidance for addressing climate-related health and environmental concerns, including preparedness and adaptation.",
+        "ar": "يجمع الدليل إرشادات لمعالجة القضايا الصحية والبيئية المرتبطة بالمناخ، بما في ذلك الاستعداد والتكيف."
+      },
+      "limitations": {
+        "en": "Consult the original guidance and applicable local authority requirements before institutional use.",
+        "ar": "راجع الإرشادات الأصلية ومتطلبات الجهات المحلية قبل الاستخدام المؤسسي."
+      },
+      "keywords": [
+        "guidance",
+        "adaptation",
+        "climate",
+        "preparedness",
+        "إرشادات",
+        "مناخ",
+        "تكيف"
+      ]
+    },
+    {
+      "id": "who-resilience-indicators",
+      "publisher": "WHO",
+      "topic": "planning",
+      "url": "https://www.who.int/publications/m/item/indicators-of-climate-resilience-and-ghg-emissions-in-health-systems",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Indicators of climate resilience and greenhouse gas emissions in health systems",
+        "ar": "مؤشرات المرونة المناخية وانبعاثات غازات الدفيئة في النظم الصحية"
+      },
+      "summary": {
+        "en": "WHO proposes indicators organized around the ten components of its climate-resilient and low-carbon health systems framework, to support measurement and action.",
+        "ar": "تقترح منظمة الصحة العالمية مؤشرات منظمة حول المكونات العشرة لإطار النظم الصحية القادرة على الصمود مناخيًا ومنخفضة الكربون، لدعم القياس والعمل."
+      },
+      "limitations": {
+        "en": "The indicator guidance does not establish local performance values or certify a health system.",
+        "ar": "لا تحدد الإرشادات قيم الأداء المحلية ولا تمنح اعتمادًا للنظام الصحي."
+      },
+      "keywords": [
+        "indicators",
+        "resilience",
+        "health system",
+        "emissions",
+        "مؤشرات",
+        "مرونة",
+        "النظم الصحية",
+        "انبعاثات"
+      ]
+    },
+    {
+      "id": "usgs-lst-gaps",
+      "publisher": "USGS",
+      "topic": "satellite",
+      "url": "https://www.usgs.gov/landsat-missions/landsat-collection-2-surface-temperature-data-gaps-due-missing-aster-ged",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Landsat surface temperature gaps and missing emissivity",
+        "ar": "فجوات حرارة سطح الأرض ونقص بيانات الانبعاثية"
+      },
+      "summary": {
+        "en": "Landsat surface temperature retrieval depends on supporting emissivity information. Missing ASTER GED values can cause gaps in the surface temperature product.",
+        "ar": "يعتمد اشتقاق حرارة سطح الأرض على معلومات الانبعاثية المساندة. وقد تسبب قيم ASTER GED المفقودة فجوات في منتج حرارة السطح."
+      },
+      "limitations": {
+        "en": "Missing values must not be interpreted as zero temperature or filled without a documented method.",
+        "ar": "لا يجوز تفسير القيم المفقودة باعتبارها حرارة صفرية أو ملؤها بلا منهج موثق."
+      },
+      "keywords": [
+        "ASTER",
+        "GED",
+        "emissivity",
+        "missing",
+        "gaps",
+        "انبعاثية",
+        "فجوات",
+        "مفقودة"
+      ]
+    },
+    {
+      "id": "c3s-era5",
+      "publisher": "Copernicus Climate Change Service",
+      "topic": "data",
+      "url": "https://climate.copernicus.eu/climate-reanalysis",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "ERA5 climate reanalysis",
+        "ar": "إعادة التحليل المناخي ERA5"
+      },
+      "summary": {
+        "en": "ERA5 is an ECMWF reanalysis with hourly atmospheric, land and ocean-related variables. The regular atmospheric grid is available at 0.25 degrees.",
+        "ar": "ERA5 إعادة تحليل من ECMWF توفر متغيرات جوية وبرية وبحرية بالساعة، وتتاح الشبكة الجوية المنتظمة بدقة 0.25 درجة."
+      },
+      "limitations": {
+        "en": "Gridded reanalysis is not a street-level observation or a future climate projection.",
+        "ar": "إعادة التحليل الشبكية ليست قياسًا عند مستوى الشارع ولا إسقاطًا مناخيًا مستقبليًا."
+      },
+      "keywords": [
+        "ERA5",
+        "ECMWF",
+        "reanalysis",
+        "hourly",
+        "grid",
+        "إعادة التحليل",
+        "شبكة"
+      ]
+    },
+    {
+      "id": "worldpop-methods",
+      "publisher": "WorldPop",
+      "topic": "population",
+      "url": "https://www.worldpop.org/methods/populations/",
+      "reviewed": "2026-12-10",
+      "title": {
+        "en": "Choosing gridded population estimation methods",
+        "ar": "اختيار طرق تقدير السكان الشبكية"
+      },
+      "summary": {
+        "en": "WorldPop distinguishes top-down estimates based on census and projection counts from bottom-up models using sample and spatial data. Choice depends on available inputs and intended use.",
+        "ar": "يميز WorldPop بين تقديرات تنازلية تستند إلى التعداد والإسقاطات ونماذج تصاعدية تعتمد على العينات والبيانات المكانية. ويتوقف الاختيار على المدخلات المتاحة والاستخدام المقصود."
+      },
+      "limitations": {
+        "en": "Uncertainty in source census and projections can propagate to grid estimates; modeled grids do not replace a census.",
+        "ar": "قد ينتقل عدم اليقين في التعداد والإسقاطات إلى التقديرات الشبكية، ولا تحل الشبكات النموذجية محل التعداد."
+      },
+      "keywords": [
+        "top-down",
+        "bottom-up",
+        "census",
+        "uncertainty",
+        "population",
+        "تعداد",
+        "عدم اليقين",
+        "سكان"
+      ]
+    }
+  ]
+}
