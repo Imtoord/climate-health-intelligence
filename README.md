@@ -62,3 +62,6 @@ Load the curated bilingual evidence index in the dashboard, search locally by te
 
 ## V0.14 evidence-grounded research brief
 Select a specific evidence topic and prepare a source-bound bilingual brief. The deterministic retrieve/assemble/verify workflow exports a human-review-required JSON artifact without the free-text query. See [research pipeline](docs/RESEARCH-PIPELINE.md). No LLM or paid service required.
+
+## V0.15 decision intelligence workspace
+Prepare local human-review-required environmental planning worksheets with dashboard context, missing-data inventory, references and proposed review tasks. No approval workflow or official alerts. See [decision drafts](docs/DECISION-DRAFTS.md).
