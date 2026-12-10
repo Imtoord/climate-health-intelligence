@@ -53,3 +53,6 @@ Open local thermal JSON or NDVI GeoJSON in the Scientific research workspace. No
 
 ## V0.12 statistical calibration
 Offline frozen mean-bias correction and linear regression, chronological holdout and shared-cohort metrics. See [calibration](docs/CALIBRATION.md) and [backtesting](docs/BACKTESTING.md). Eight Python tests passed locally against verified Git blobs. No live training data or deployment.
+
+## V0.12 calibration report preview
+Use research.calibration to produce local JSON, then open it in Scientific research workspace to compare raw and corrected held-out results. See [calibration](docs/CALIBRATION.md). No live model deployment.
