@@ -31,3 +31,20 @@ jobs:
       - run: python -m pip install playwright==1.65.3
       - run: python -m playwright install --with-deps chromium
       - run: python test/browser_smoke.py
+
+  data-platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_PASSWORD: ephemeral-ci-password-not-for-deployment
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build
+      - run: docker compose exec -T data-api python chi_data.py seed
+      - run: docker compose exec -T data-api python chi_data.py seed
+      - run: python3 test/data_platform_smoke.py
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down -v
