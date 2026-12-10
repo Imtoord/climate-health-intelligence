@@ -65,3 +65,6 @@ Select a specific evidence topic and prepare a source-bound bilingual brief. The
 
 ## V0.15 decision intelligence workspace
 Prepare local human-review-required environmental planning worksheets with dashboard context, missing-data inventory, references and proposed review tasks. No approval workflow or official alerts. See [decision drafts](docs/DECISION-DRAFTS.md).
+
+## V0.16 institutional security foundation
+Separate experimental PostgreSQL migration and SQL isolation test for organizations, membership roles, draft metadata and audit events. Not installed by default; no login or institutional endpoint. See [security foundations](docs/INSTITUTIONAL-SECURITY.md) before running in a disposable database.
