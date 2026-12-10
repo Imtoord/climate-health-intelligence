@@ -59,3 +59,6 @@ Use research.calibration to produce local JSON, then open it in Scientific resea
 
 ## V0.13 scientific evidence library
 Load the curated bilingual evidence index in the dashboard, search locally by terms or topic, and open official references. No API key or generative AI required. See [evidence library](docs/EVIDENCE-LIBRARY.md).
+
+## V0.14 evidence-grounded research brief
+Select a specific evidence topic and prepare a source-bound bilingual brief. The deterministic retrieve/assemble/verify workflow exports a human-review-required JSON artifact without the free-text query. See [research pipeline](docs/RESEARCH-PIPELINE.md). No LLM or paid service required.
