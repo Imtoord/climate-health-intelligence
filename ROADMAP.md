@@ -93,3 +93,10 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [ ] Execute SQL migration/isolation tests on PostgreSQL 16 and review trust boundary
 - [ ] OIDC identity mapping, sessions, HTTP authorization and institutional dashboard
 - [ ] Operations, security and scientific release gates
+
+## V0.17 tenant isolation verification
+- [x] V0.16 general CI passed (48558272093)
+- [x] Strengthened two-tenant SQL fixtures
+- [x] Isolated disposable container runner and direct CI integration
+- [ ] Confirm migration and isolation step passes; review trusted context boundary
+- [ ] Implement OIDC identity mapping, sessions and institutional HTTP endpoints after verification
