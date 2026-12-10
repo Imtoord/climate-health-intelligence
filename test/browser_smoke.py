@@ -37,6 +37,16 @@ try:
         page.route("https://archive-api.open-meteo.com/**", archive_reply)
         page.route("**/api/v1/locations?*", lambda route: reply(route, {"mode":"synthetic","locations":[{"id":"synthetic-example","label":"Synthetic example"}]}))
         page.route("**/api/v1/observations/latest?*", lambda route: reply(route, {"mode":"synthetic","observations":[{"source":"fixture","model_time":"2027-01-01T00:00Z","retrieved_at":"2027-01-01T00:00Z","payload":{"values":{"temperature_2m":30},"units":{"temperature_2m":"°C"}}}]}))
+        nasa_requests=[]
+        def nasa_reply(route):
+            nasa_requests.append(route.request.url)
+            q=parse_qs(urlparse(route.request.url).query)
+            from datetime import datetime,timedelta
+            d=datetime.strptime(q["start"][0],"%Y%m%d")
+            a,b=q["start"][0],(d+timedelta(days=1)).strftime("%Y%m%d")
+            reply(route,{"header":{"fill_value":-999},"parameters":{"T2M":{"units":"C"},"RH2M":{"units":"%"},"PRECTOTCORR":{"units":"mm/day"}},"properties":{"parameter":{"T2M":{a:20,b:22},"RH2M":{a:50,b:55},"PRECTOTCORR":{a:0,b:1}}}})
+        page.route("https://power.larc.nasa.gov/**",nasa_reply)
+        page.emulate_media(reduced_motion="reduce")
         page.goto(BASE)
         page.locator("#stored-mode").select_option("synthetic")
         page.locator("#stored-load").click()
@@ -47,6 +57,11 @@ try:
         page.locator("#demo").click()
         expect(page.locator("#mode")).to_contain_text("SIMULATED")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(24)
+        expect(page.locator("#weather-chart canvas")).to_have_count(1)
+        expect(page.locator("#daily-chart canvas")).to_have_count(1)
+        expect(page.locator("#nasa-load")).to_be_disabled()
+        assert not nasa_requests
+        assert page.evaluate("getComputedStyle(document.querySelector('.hero'),'::after').animationName") == "none"
         expect(page.locator("#map-load")).to_be_disabled()
         expect(page.locator("#archive-load")).to_be_disabled()
         with page.expect_download() as dl:
@@ -66,6 +81,12 @@ try:
         expect(page.locator("#location")).to_contain_text("Example")
         expect(page.locator("#mode")).to_have_text("MODEL ESTIMATES")
         expect(page.locator("#hourly-weather tbody tr")).to_have_count(1)
+        assert not nasa_requests
+        page.locator("#nasa-load").click()
+        expect(page.locator("#nasa-status")).to_contain_text("Some NASA days or values are missing")
+        expect(page.locator("#nasa-rows tbody tr")).to_have_count(2)
+        expect(page.locator("#nasa-chart canvas")).to_have_count(1)
+        assert len(nasa_requests)==1
         assert not map_requests
         page.locator("#map-load").click()
         expect(page.locator("#map-frame iframe")).to_have_count(1)
@@ -78,6 +99,7 @@ try:
         with open(dl.value.path(), encoding="utf-8") as fp:
             report = json.load(fp)
             assert report["mode"] == "modeled-estimates" and report["archive"]["summary"]["precipitation"] == 0
+            assert report["nasaPower"]["rows"][0]["rain"] == 0
         page.unroute("https://air-quality-api.open-meteo.com/**")
         page.route("https://air-quality-api.open-meteo.com/**", lambda route: route.abort())
         page.locator("#search button[type=submit]").click()
