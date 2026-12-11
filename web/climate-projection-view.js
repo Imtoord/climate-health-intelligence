@@ -1,0 +1,6 @@
+/** Fictional data; never label as a real CMIP6 model. */
+export function syntheticProjectionInput(){
+ const region={id:'fictional-region',spatialSupport:'fictional grid aggregate',aggregationMethod:'fictional fixed-area mean'};
+ const rows=(a,b,value)=>Array.from({length:(b-a+1)*12},(_,i)=>({month:`${a+Math.floor(i/12)}-${String(i%12+1).padStart(2,'0')}`,valueK:value}));
+ return {schema:'chi.climate-projection-input.v1',mode:'synthetic',experiment:'fictional-scenario',target:'mid',variable:'tas',table:'Amon',units:'K',region,members:[1,2,3].map((n,i)=>({sourceId:'fictional-model-'+n,variantLabel:'r1i1p1f1',gridLabel:'gn',calendar:['360_day','noleap','proleptic_gregorian'][i],historicalExperiment:'historical',scenarioExperiment:'fictional-scenario',parentSourceId:'fictional-model-'+n,parentVariantLabel:'r1i1p1f1',historicalGridLabel:'gn',historicalCalendar:['360_day','noleap','proleptic_gregorian'][i],spatialSupport:region.spatialSupport,aggregationMethod:region.aggregationMethod,historicalVersion:'1',scenarioVersion:'1',historicalDataset:'fictional baseline',scenarioDataset:'fictional target',historicalLicense:'synthetic',scenarioLicense:'synthetic',historical:rows(1995,2014,288),scenario:rows(2041,2060,288+n)}))};
+}

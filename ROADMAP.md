@@ -234,5 +234,12 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Pure engine, local CLI, fictional fixture, seven executed JavaScript smoke cases and Node tests
 - [x] V0.26.4 foundation CI passed (48692959939)
 - [x] Bilingual local workspace with editable cases, explicit recalculation, independent charts, tables and export; Node/browser/offline regression cases added
-- [ ] Verify workspace CI and independent visual/accessibility review
+- [x] Environmental scenario workspace CI passed (48695960754)
+- [ ] Independent visual/accessibility review
 - [ ] Real CMIP6/SSP contracts and provider validation, independent scientific review and deployment gates
+
+## V0.26.5 climate projection research
+- [x] Offline matched monthly model contract, calendar-aware aggregation and strict complete-cohort descriptive statistics
+- [x] Six JavaScript smoke cases executed; Node tests, CLI, fictional fixture, source documentation and production exit checklist added
+- [ ] Verify current CI, bilingual workspace and real provider data with independent numerical validation
+- [ ] Close production gates in docs/PRODUCTION-EXIT-CHECKLIST.md
