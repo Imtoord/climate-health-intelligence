@@ -1,0 +1,107 @@
+name: Prototype checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+      - run: node --check web/app.js && node --check server.mjs
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.65.3
+      - run: python -m playwright install --with-deps chromium
+      - run: python test/browser_smoke.py
+
+  data-platform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      DB_PASSWORD: ephemeral-ci-admin-not-for-deployment
+      CHI_READER_PASSWORD: ephemeral-ci-reader-not-for-deployment
+      CHI_WRITER_PASSWORD: ephemeral-ci-writer-not-for-deployment
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker compose config --quiet
+      - run: docker compose up -d --build
+      - run: docker compose --profile worker run --rm -T ingestion
+      - run: docker compose --profile worker run --rm -T ingestion
+      - run: python3 test/data_platform_smoke.py
+      - run: python3 test/institution_container_smoke.py
+      - run: docker compose exec -T data-api python -c "import chi_data; c=chi_data.connect(); assert c.execute(\"SELECT has_table_privilege(current_user, 'chi.observations', 'INSERT')\").fetchone()[0] is False"
+      - if: failure()
+        run: docker compose logs --tail 100
+      - if: always()
+        run: docker compose down -v
+
+  scientific:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m unittest discover -s test -p 'test_scientific_core.py'
+      - run: python -m unittest discover -s test -p 'test_backtest.py'
+      - run: python -m unittest discover -s test -p 'test_calibration.py'
+      - run: python -m unittest discover -s test -p 'test_local_rag.py'
+      - run: python -m unittest discover -s test -p 'test_hybrid_retrieval.py'
+      - run: python -m research.retrieval_benchmark
+      - run: python -m unittest discover -s test -p 'test_retrieval_challenge.py'
+      - run: python -m research.retrieval_challenge
+
+  gis:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r research/requirements-gis.txt
+      - run: python -m unittest discover -s test -p 'test_raster_pipeline.py'
+      - run: python -m unittest discover -s test -p 'test_landsat_lab.py'
+      - run: python -m unittest discover -s test -p 'test_satellite_population.py'
+
+  thermal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r research/requirements-thermal.txt
+      - run: python -m unittest discover -s test -p 'test_thermal_lab.py'
+
+  authentication:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install -r services/data-platform/requirements-auth.txt
+      - run: python -m unittest discover -s test -p 'test_institution_auth.py'
+      - run: python -m unittest discover -s test -p 'test_institution_sessions.py'

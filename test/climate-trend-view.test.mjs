@@ -1,0 +1,10 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {climateTrend} from '../web/climate-trend-core.js';
+import {climateTrend as cliCore} from '../research/climate_trend_core.mjs';
+import {syntheticTrendInput,trendChartRows} from '../web/climate-trend-view.js';
+import {displayTemperature} from '../web/climate-history-view.js';
+import {chartSeries} from '../web/core.js';
+test('shared CLI/browser implementation and fictional demo',()=>{assert.equal(climateTrend,cliCore);const r=climateTrend(syntheticTrendInput());assert.equal(r.mode,'synthetic');assert.equal(r.completeYears,35);assert.equal(r.status,'descriptive-fit');assert.ok(r.fit.slopeCPerDecade>.3&&r.fit.slopeCPerDecade<.4);});
+test('chart retains missing annual means and no fitted values on abstention',()=>{const d=syntheticTrendInput();d.rows[0].value=null;const r=climateTrend(d),rows=trendChartRows(r);assert.equal(rows.length,35);assert.equal(rows[0].mean,null);assert.ok(rows.every(x=>x.temperature===null));});
+test('chart absolute temperatures and slope differences convert correctly',()=>{const r=climateTrend(syntheticTrendInput()),rows=trendChartRows(r);const c=chartSeries(rows,['mean','temperature'],'C'),f=chartSeries(rows,['mean','temperature'],'F');assert.equal(f[1][0],c[1][0]*1.8+32);assert.equal(f[2][0],c[2][0]*1.8+32);assert.equal(displayTemperature(.5,'F',true),.9);});

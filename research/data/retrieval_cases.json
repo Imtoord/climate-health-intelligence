@@ -1,0 +1,246 @@
+{
+  "schema": "chi.retrieval-benchmark.v1",
+  "index_version": "2026-12-10.1",
+  "cases": [
+    {
+      "id": "en01",
+      "language": "en",
+      "topic": "heat",
+      "query": "heat index humidity",
+      "relevant": [
+        "nws-index"
+      ]
+    },
+    {
+      "id": "ar01",
+      "language": "ar",
+      "topic": "heat",
+      "query": "مؤشر الحرارة والرطوبة",
+      "relevant": [
+        "nws-index"
+      ]
+    },
+    {
+      "id": "en02",
+      "language": "en",
+      "topic": "heat",
+      "query": "extreme heat public health",
+      "relevant": [
+        "who-heat"
+      ]
+    },
+    {
+      "id": "ar02",
+      "language": "ar",
+      "topic": "heat",
+      "query": "الحرارة الشديدة والصحة العامة",
+      "relevant": [
+        "who-heat"
+      ]
+    },
+    {
+      "id": "en03",
+      "language": "en",
+      "topic": "air",
+      "query": "particulate matter pollution",
+      "relevant": [
+        "who-air"
+      ]
+    },
+    {
+      "id": "ar03",
+      "language": "ar",
+      "topic": "air",
+      "query": "تلوث الهواء والجسيمات",
+      "relevant": [
+        "who-air"
+      ]
+    },
+    {
+      "id": "en04",
+      "language": "en",
+      "topic": "planning",
+      "query": "heat health action plans",
+      "relevant": [
+        "who-hhap"
+      ]
+    },
+    {
+      "id": "ar04",
+      "language": "ar",
+      "topic": "planning",
+      "query": "خطط التعامل مع الحرارة",
+      "relevant": [
+        "who-hhap"
+      ]
+    },
+    {
+      "id": "en05",
+      "language": "en",
+      "topic": "planning",
+      "query": "early warning preparedness",
+      "relevant": [
+        "wmo-warning"
+      ]
+    },
+    {
+      "id": "ar05",
+      "language": "ar",
+      "topic": "planning",
+      "query": "الإنذار المبكر",
+      "relevant": [
+        "wmo-warning"
+      ]
+    },
+    {
+      "id": "en06",
+      "language": "en",
+      "topic": "satellite",
+      "query": "quality assessment flags",
+      "relevant": [
+        "usgs-qa"
+      ]
+    },
+    {
+      "id": "ar06",
+      "language": "ar",
+      "topic": "satellite",
+      "query": "تقييم جودة الخلايا",
+      "relevant": [
+        "usgs-qa"
+      ]
+    },
+    {
+      "id": "en07",
+      "language": "en",
+      "topic": "satellite",
+      "query": "surface reflectance scaling",
+      "relevant": [
+        "usgs-sr"
+      ]
+    },
+    {
+      "id": "ar07",
+      "language": "ar",
+      "topic": "satellite",
+      "query": "معامل انعكاس السطح",
+      "relevant": [
+        "usgs-sr"
+      ]
+    },
+    {
+      "id": "en08",
+      "language": "en",
+      "topic": "population",
+      "query": "gridded population count",
+      "relevant": [
+        "worldpop-grid"
+      ]
+    },
+    {
+      "id": "ar08",
+      "language": "ar",
+      "topic": "population",
+      "query": "تقديرات توزيع السكان",
+      "relevant": [
+        "worldpop-grid"
+      ]
+    },
+    {
+      "id": "en09",
+      "language": "en",
+      "topic": "data",
+      "query": "NASA POWER daily meteorological",
+      "relevant": [
+        "nasa-power"
+      ]
+    },
+    {
+      "id": "ar09",
+      "language": "ar",
+      "topic": "data",
+      "query": "ناسا البيانات اليومية",
+      "relevant": [
+        "nasa-power"
+      ]
+    },
+    {
+      "id": "en10",
+      "language": "en",
+      "topic": "forecast",
+      "query": "archived model initialization",
+      "relevant": [
+        "openmeteo-runs"
+      ]
+    },
+    {
+      "id": "ar10",
+      "language": "ar",
+      "topic": "forecast",
+      "query": "أرشيف تشغيلات التوقع",
+      "relevant": [
+        "openmeteo-runs"
+      ]
+    },
+    {
+      "id": "en11",
+      "language": "en",
+      "topic": "forecast",
+      "query": "ensemble member spread",
+      "relevant": [
+        "openmeteo-ensemble"
+      ]
+    },
+    {
+      "id": "ar11",
+      "language": "ar",
+      "topic": "forecast",
+      "query": "التوقعات التجميعية التشتت",
+      "relevant": [
+        "openmeteo-ensemble"
+      ]
+    },
+    {
+      "id": "en12",
+      "language": "en",
+      "topic": "air",
+      "query": "football championship",
+      "relevant": []
+    },
+    {
+      "id": "ar12",
+      "language": "ar",
+      "topic": "heat",
+      "query": "نتائج مباريات كرة القدم",
+      "relevant": []
+    },
+    {
+      "id": "en13",
+      "language": "en",
+      "topic": "forecast",
+      "query": "pasta recipes",
+      "relevant": []
+    },
+    {
+      "id": "ar13",
+      "language": "ar",
+      "topic": "satellite",
+      "query": "وصفات المعكرونة",
+      "relevant": []
+    },
+    {
+      "id": "en14",
+      "language": "en",
+      "topic": "air",
+      "query": "airline ticket price",
+      "relevant": []
+    },
+    {
+      "id": "ar14",
+      "language": "ar",
+      "topic": "planning",
+      "query": "أسعار تذاكر الطيران",
+      "relevant": []
+    }
+  ]
+}

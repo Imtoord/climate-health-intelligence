@@ -1,0 +1,9 @@
+node_modules/
+.env
+.env.*
+!.env.example
+coverage/
+.DS_Store
+
+# Generated optional local map renderer assets
+web/vendor/maplibre/
