@@ -232,5 +232,7 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 ## V0.26.4 environmental sensitivity foundation
 - [x] Separate fixed-baseline temperature/PM2.5 sensitivity contract, provenance and complete-month coverage gates
 - [x] Pure engine, local CLI, fictional fixture, seven executed JavaScript smoke cases and Node tests
-- [ ] Verify full Node/CI, bilingual interactive workspace, browser/offline verification
+- [x] V0.26.4 foundation CI passed (48692959939)
+- [x] Bilingual local workspace with editable cases, explicit recalculation, independent charts, tables and export; Node/browser/offline regression cases added
+- [ ] Verify workspace CI and independent visual/accessibility review
 - [ ] Real CMIP6/SSP contracts and provider validation, independent scientific review and deployment gates
