@@ -217,4 +217,11 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] V0.26.1 final CI passed (48670049924)
 - [x] 2–5 compatible site inputs, site-specific normals, common-month cohort and complete annual comparisons
 - [x] Bilingual local UI, synthetic demo, export, Node/browser tests and offline cache
-- [ ] Confirm CI; real provider validation, trend methodology and scenario research remain open
+- [x] V0.26.2 final CI passed (48670913287)
+- [ ] Real provider validation and scenario research remain open
+
+## V0.26.3 descriptive climate trend foundation
+- [x] Offline descriptive OLS engine, explicit monthly source contract, coverage gate and CLI
+- [x] Six JavaScript smoke cases executed against the function body; Node regression tests added
+- [ ] Verify Node suite and hosted CI at implementation head; bilingual trend workspace and browser coverage
+- [ ] Real provider validation, independent scientific review, autocorrelation-aware uncertainty and scenario research
