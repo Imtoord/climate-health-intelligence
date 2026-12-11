@@ -225,5 +225,12 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 - [x] Six JavaScript smoke cases executed against the function body; Node regression tests added
 - [x] V0.26.3 foundation final CI passed (48682059709), all seven groups
 - [x] Shared CLI/browser engine, bilingual local trend workspace, chart/table, coverage, export, offline shell and regression tests
-- [ ] Verify workspace CI and independently review rendered visual/accessibility behavior
+- [x] Trend workspace CI passed (48683198073)
+- [ ] Independently review rendered visual/accessibility behavior
 - [ ] Real provider validation, independent scientific review, autocorrelation-aware uncertainty and scenario research
+
+## V0.26.4 environmental sensitivity foundation
+- [x] Separate fixed-baseline temperature/PM2.5 sensitivity contract, provenance and complete-month coverage gates
+- [x] Pure engine, local CLI, fictional fixture, seven executed JavaScript smoke cases and Node tests
+- [ ] Verify full Node/CI, bilingual interactive workspace, browser/offline verification
+- [ ] Real CMIP6/SSP contracts and provider validation, independent scientific review and deployment gates
