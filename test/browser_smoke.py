@@ -225,6 +225,40 @@ try:
         expect(page.locator("#multi-export")).to_be_disabled()
         page.locator("#multi-clear").click()
         expect(page.locator("#multi-content")).to_be_hidden()
+        page.locator("#trend-demo").click()
+        expect(page.locator("#trend-mode")).to_contain_text("SYNTHETIC")
+        expect(page.locator("#trend-metrics")).to_contain_text("35/35")
+        expect(page.locator("#trend-table tbody tr")).to_have_count(35)
+        expect(page.locator("#trend-chart .uplot")).to_have_count(1)
+        if page.locator("#unit").inner_text()=="°C":
+            page.locator("#unit").click()
+        expect(page.locator("#trend-table")).to_contain_text("°C")
+        page.locator("#unit").click()
+        expect(page.locator("#trend-table")).to_contain_text("°F")
+        page.locator("#unit").click()
+        page.locator("#language").click()
+        expect(page.locator("#trend-title")).to_have_text("تحليل الاتجاه المناخي")
+        page.locator("#language").click()
+        with page.expect_download() as trend_dl:
+            page.locator("#trend-export").click()
+        with open(trend_dl.value.path(),encoding="utf-8") as fp:
+            trend=json.load(fp)
+        assert trend["schema"]=="chi.climate-trend.v1" and trend["mode"]=="synthetic"
+        assert trend["completeYears"]==35 and trend["fit"]["slopeCPerDecade"]>0
+        incomplete=page.evaluate("async()=>{const m=await import('/climate-trend-view.js');const d=m.syntheticTrendInput();d.rows[0].value=null;return d;}")
+        page.locator("#trend-file").set_input_files({"name":"incomplete.json","mimeType":"application/json","buffer":json.dumps(incomplete).encode()})
+        expect(page.locator("#trend-reasons")).to_contain_text("fit withheld")
+        expect(page.locator("#trend-metrics")).to_contain_text("34/35")
+        with page.expect_download() as missing_dl:
+            page.locator("#trend-export").click()
+        with open(missing_dl.value.path(),encoding="utf-8") as fp:
+            missing=json.load(fp)
+        assert missing["fit"] is None and missing["annual"][0]["meanC"] is None
+        page.locator("#trend-file").set_input_files({"name":"invalid.json","mimeType":"application/json","buffer":b"{}"})
+        expect(page.locator("#trend-status")).to_have_text("Invalid trend input.")
+        expect(page.locator("#trend-export")).to_be_disabled()
+        page.locator("#trend-clear").click()
+        expect(page.locator("#trend-content")).to_be_hidden()
         def gis_source(units,scene=False):
             return dict(dataset="fixture",version="1",license="synthetic",period="2026-01-01",units=units,**({"scene_id":"fixture-scene"} if scene else {}))
         lst=dict(schema="chi.landsat-lst.v1",mode="synthetic",units="degC",total_cells=6,valid_cells=1,valid_fraction=1/6,mean_c=29.5,mean_reported_uncertainty_k=1,max_uncertainty_k=3,provenance=dict(mode="synthetic",product="Landsat 8/9 Collection 2 Level 2",processing_level="L2SP",sources=dict(st_b10=gis_source("raw DN",True),qa_pixel=gis_source("bitmask",True),st_qa=gis_source("raw DN",True))))
@@ -438,7 +472,7 @@ try:
         offline_page.locator("#pwa-enable").click()
         expect(offline_page.locator("#pwa-status")).to_contain_text("Offline workspace ready",timeout=25000)
         offline_page.wait_for_function("!!navigator.serviceWorker.controller")
-        keys=offline_page.evaluate("caches.open('chi-public-shell-v26-2').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
+        keys=offline_page.evaluate("caches.open('chi-public-shell-v26-3').then(c=>c.keys()).then(r=>r.map(x=>new URL(x.url).pathname))")
         assert "/" in keys and "/data/evidence.json" in keys
         assert all(not k.startswith(("/api/","/institution/")) for k in keys)
         offline_context.set_offline(True)
@@ -457,6 +491,10 @@ try:
         expect(offline_page.locator("#climate-metrics")).to_contain_text("12/12")
         offline_page.locator("#multi-demo").click()
         expect(offline_page.locator("#multi-coverage")).to_contain_text("12/12")
+        assert "/climate-trend-core.js" in keys and "/climate-trend-workspace.js" in keys
+        offline_page.locator("#trend-demo").click()
+        expect(offline_page.locator("#trend-metrics")).to_contain_text("35/35")
+        expect(offline_page.locator("#trend-table tbody tr")).to_have_count(35)
         offline_page.locator("#institution-open").click()
         expect(offline_page.locator("#institution-preview-results tbody tr")).to_have_count(4)
         offline_context.set_offline(False)

@@ -223,5 +223,7 @@ See docs/MASTER-ENGINEERING-PLAN-V2.md. V0.6 baseline all five CI groups passed 
 ## V0.26.3 descriptive climate trend foundation
 - [x] Offline descriptive OLS engine, explicit monthly source contract, coverage gate and CLI
 - [x] Six JavaScript smoke cases executed against the function body; Node regression tests added
-- [ ] Verify Node suite and hosted CI at implementation head; bilingual trend workspace and browser coverage
+- [x] V0.26.3 foundation final CI passed (48682059709), all seven groups
+- [x] Shared CLI/browser engine, bilingual local trend workspace, chart/table, coverage, export, offline shell and regression tests
+- [ ] Verify workspace CI and independently review rendered visual/accessibility behavior
 - [ ] Real provider validation, independent scientific review, autocorrelation-aware uncertainty and scenario research
